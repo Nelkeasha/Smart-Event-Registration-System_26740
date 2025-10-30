@@ -1,0 +1,97 @@
+package com.example.smarteventregistration.repository;
+
+import com.example.smarteventregistration.entity.Person;
+import com.example.smarteventregistration.entity.Village;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface PersonRepository extends JpaRepository<Person, Long> {
+    
+    // findBy methods
+    List<Person> findByFirstName(String firstName);
+    List<Person> findByLastName(String lastName);
+    List<Person> findByFirstNameContainingIgnoreCase(String firstName);
+    List<Person> findByLastNameContainingIgnoreCase(String lastName);
+    List<Person> findByFirstNameAndLastName(String firstName, String lastName);
+    Optional<Person> findByEmail(String email);
+    List<Person> findByPhoneNumber(String phoneNumber);
+    List<Person> findByLocation(Village location);
+    List<Person> findByLocationId(Long locationId);
+    List<Person> findByGender(Person.Gender gender);
+    List<Person> findByNationalId(String nationalId);
+    List<Person> findByDateOfBirthBetween(LocalDateTime startDate, LocalDateTime endDate);
+    List<Person> findByCreatedAtBetween(LocalDateTime startDate, LocalDateTime endDate);
+    
+    // existsBy methods
+    boolean existsByEmail(String email);
+    boolean existsByPhoneNumber(String phoneNumber);
+    boolean existsByNationalId(String nationalId);
+    boolean existsByLocation(Village location);
+    boolean existsByGender(Person.Gender gender);
+    
+    // Sorting methods
+    List<Person> findAllByOrderByFirstNameAsc();
+    List<Person> findAllByOrderByLastNameAsc();
+    List<Person> findAllByOrderByCreatedAtDesc();
+    List<Person> findByLocationOrderByFirstNameAsc(Village location);
+    List<Person> findByGenderOrderByFirstNameAsc(Person.Gender gender);
+    List<Person> findByFirstNameContainingIgnoreCaseOrderByLastNameAsc(String firstName);
+    
+    // Pagination methods
+    Page<Person> findAll(Pageable pageable);
+    Page<Person> findByLocation(Village location, Pageable pageable);
+    Page<Person> findByGender(Person.Gender gender, Pageable pageable);
+    Page<Person> findByFirstNameContainingIgnoreCase(String firstName, Pageable pageable);
+    Page<Person> findByLastNameContainingIgnoreCase(String lastName, Pageable pageable);
+    
+    // Custom query methods for location-based queries
+    @Query("SELECT p FROM Person p WHERE p.location.cell.sector.district.province.id = :provinceId")
+    List<Person> findByProvinceId(@Param("provinceId") Long provinceId);
+    
+    @Query("SELECT p FROM Person p WHERE p.location.cell.sector.district.province.name = :provinceName")
+    List<Person> findByProvinceName(@Param("provinceName") String provinceName);
+    
+    @Query("SELECT p FROM Person p WHERE p.location.cell.sector.district.id = :districtId")
+    List<Person> findByDistrictId(@Param("districtId") Long districtId);
+    
+    @Query("SELECT p FROM Person p WHERE p.location.cell.sector.district.name = :districtName")
+    List<Person> findByDistrictName(@Param("districtName") String districtName);
+    
+    @Query("SELECT p FROM Person p WHERE p.location.cell.sector.id = :sectorId")
+    List<Person> findBySectorId(@Param("sectorId") Long sectorId);
+    
+    @Query("SELECT p FROM Person p WHERE p.location.cell.sector.name = :sectorName")
+    List<Person> findBySectorName(@Param("sectorName") String sectorName);
+    
+    @Query("SELECT p FROM Person p WHERE p.location.cell.id = :cellId")
+    List<Person> findByCellId(@Param("cellId") Long cellId);
+    
+    @Query("SELECT p FROM Person p WHERE p.location.cell.name = :cellName")
+    List<Person> findByCellName(@Param("cellName") String cellName);
+    
+    // Complex queries
+    @Query("SELECT p FROM Person p WHERE p.location.cell.sector.district.province.name = :provinceName AND p.gender = :gender")
+    List<Person> findByProvinceNameAndGender(@Param("provinceName") String provinceName, @Param("gender") Person.Gender gender);
+    
+    @Query("SELECT COUNT(p) FROM Person p WHERE p.location.cell.sector.district.province.id = :provinceId")
+    long countByProvinceId(@Param("provinceId") Long provinceId);
+    
+    @Query("SELECT COUNT(p) FROM Person p WHERE p.location.cell.sector.district.province.name = :provinceName")
+    long countByProvinceName(@Param("provinceName") String provinceName);
+    
+    // Pagination for location-based queries
+    @Query("SELECT p FROM Person p WHERE p.location.cell.sector.district.province.id = :provinceId")
+    Page<Person> findByProvinceId(@Param("provinceId") Long provinceId, Pageable pageable);
+    
+    @Query("SELECT p FROM Person p WHERE p.location.cell.sector.district.province.name = :provinceName")
+    Page<Person> findByProvinceName(@Param("provinceName") String provinceName, Pageable pageable);
+}
