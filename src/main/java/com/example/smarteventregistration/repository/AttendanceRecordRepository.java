@@ -49,22 +49,96 @@ public interface AttendanceRecordRepository extends JpaRepository<AttendanceReco
     Page<AttendanceRecord> findByScannerLocationContainingIgnoreCase(String scannerLocation, Pageable pageable);
     
     // Custom query methods for location-based queries
-    @Query("SELECT ar FROM AttendanceRecord ar WHERE ar.registration.attendee.location.cell.sector.district.province.id = :provinceId")
+    @Query("""
+            SELECT DISTINCT ar FROM AttendanceRecord ar
+            LEFT JOIN ar.registration.attendee.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE
+                (loc.locationType = 'PROVINCE' AND loc.id = :provinceId)
+             OR (loc.locationType = 'DISTRICT' AND parent1.id = :provinceId)
+             OR (loc.locationType = 'SECTOR' AND parent2.id = :provinceId)
+             OR (loc.locationType = 'CELL' AND parent3.id = :provinceId)
+             OR (loc.locationType = 'VILLAGE' AND parent4.id = :provinceId)
+            """)
     List<AttendanceRecord> findByProvinceId(@Param("provinceId") Long provinceId);
     
-    @Query("SELECT ar FROM AttendanceRecord ar WHERE ar.registration.attendee.location.cell.sector.district.province.name = :provinceName")
+    @Query("""
+            SELECT DISTINCT ar FROM AttendanceRecord ar
+            LEFT JOIN ar.registration.attendee.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE
+                (loc.locationType = 'PROVINCE' AND loc.name = :provinceName)
+             OR (loc.locationType = 'DISTRICT' AND parent1.name = :provinceName)
+             OR (loc.locationType = 'SECTOR' AND parent2.name = :provinceName)
+             OR (loc.locationType = 'CELL' AND parent3.name = :provinceName)
+             OR (loc.locationType = 'VILLAGE' AND parent4.name = :provinceName)
+            """)
     List<AttendanceRecord> findByProvinceName(@Param("provinceName") String provinceName);
     
-    @Query("SELECT ar FROM AttendanceRecord ar WHERE ar.event.organizer.person.location.cell.sector.district.province.id = :provinceId")
+    @Query("""
+            SELECT DISTINCT ar FROM AttendanceRecord ar
+            LEFT JOIN ar.event.organizer.person.location eventLoc
+            LEFT JOIN eventLoc.parent eParent1
+            LEFT JOIN eParent1.parent eParent2
+            LEFT JOIN eParent2.parent eParent3
+            LEFT JOIN eParent3.parent eParent4
+            WHERE
+                (eventLoc.locationType = 'PROVINCE' AND eventLoc.id = :provinceId)
+             OR (eventLoc.locationType = 'DISTRICT' AND eParent1.id = :provinceId)
+             OR (eventLoc.locationType = 'SECTOR' AND eParent2.id = :provinceId)
+             OR (eventLoc.locationType = 'CELL' AND eParent3.id = :provinceId)
+             OR (eventLoc.locationType = 'VILLAGE' AND eParent4.id = :provinceId)
+            """)
     List<AttendanceRecord> findByEventProvinceId(@Param("provinceId") Long provinceId);
     
-    @Query("SELECT ar FROM AttendanceRecord ar WHERE ar.event.organizer.person.location.cell.sector.district.province.name = :provinceName")
+    @Query("""
+            SELECT DISTINCT ar FROM AttendanceRecord ar
+            LEFT JOIN ar.event.organizer.person.location eventLoc
+            LEFT JOIN eventLoc.parent eParent1
+            LEFT JOIN eParent1.parent eParent2
+            LEFT JOIN eParent2.parent eParent3
+            LEFT JOIN eParent3.parent eParent4
+            WHERE
+                (eventLoc.locationType = 'PROVINCE' AND eventLoc.name = :provinceName)
+             OR (eventLoc.locationType = 'DISTRICT' AND eParent1.name = :provinceName)
+             OR (eventLoc.locationType = 'SECTOR' AND eParent2.name = :provinceName)
+             OR (eventLoc.locationType = 'CELL' AND eParent3.name = :provinceName)
+             OR (eventLoc.locationType = 'VILLAGE' AND eParent4.name = :provinceName)
+            """)
     List<AttendanceRecord> findByEventProvinceName(@Param("provinceName") String provinceName);
     
-    @Query("SELECT ar FROM AttendanceRecord ar WHERE ar.registration.attendee.location.cell.sector.district.id = :districtId")
+    @Query("""
+            SELECT DISTINCT ar FROM AttendanceRecord ar
+            LEFT JOIN ar.registration.attendee.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            WHERE
+                (loc.locationType = 'DISTRICT' AND loc.id = :districtId)
+             OR (loc.locationType = 'SECTOR' AND parent1.id = :districtId)
+             OR (loc.locationType = 'CELL' AND parent2.id = :districtId)
+             OR (loc.locationType = 'VILLAGE' AND parent3.id = :districtId)
+            """)
     List<AttendanceRecord> findByDistrictId(@Param("districtId") Long districtId);
     
-    @Query("SELECT ar FROM AttendanceRecord ar WHERE ar.registration.attendee.location.cell.sector.district.name = :districtName")
+    @Query("""
+            SELECT DISTINCT ar FROM AttendanceRecord ar
+            LEFT JOIN ar.registration.attendee.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            WHERE
+                (loc.locationType = 'DISTRICT' AND loc.name = :districtName)
+             OR (loc.locationType = 'SECTOR' AND parent1.name = :districtName)
+             OR (loc.locationType = 'CELL' AND parent2.name = :districtName)
+             OR (loc.locationType = 'VILLAGE' AND parent3.name = :districtName)
+            """)
     List<AttendanceRecord> findByDistrictName(@Param("districtName") String districtName);
     
     // Complex queries
@@ -74,7 +148,21 @@ public interface AttendanceRecordRepository extends JpaRepository<AttendanceReco
     @Query("SELECT ar FROM AttendanceRecord ar WHERE ar.event = :event AND ar.checkOutTime IS NOT NULL")
     List<AttendanceRecord> findCompletedAttendanceByEvent(@Param("event") Event event);
     
-    @Query("SELECT ar FROM AttendanceRecord ar WHERE ar.registration.attendee.location.cell.sector.district.province.name = :provinceName AND ar.checkOutTime IS NULL")
+    @Query("""
+            SELECT DISTINCT ar FROM AttendanceRecord ar
+            LEFT JOIN ar.registration.attendee.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE (
+                (loc.locationType = 'PROVINCE' AND loc.name = :provinceName)
+             OR (loc.locationType = 'DISTRICT' AND parent1.name = :provinceName)
+             OR (loc.locationType = 'SECTOR' AND parent2.name = :provinceName)
+             OR (loc.locationType = 'CELL' AND parent3.name = :provinceName)
+             OR (loc.locationType = 'VILLAGE' AND parent4.name = :provinceName)
+            ) AND ar.checkOutTime IS NULL
+            """)
     List<AttendanceRecord> findActiveAttendanceByProvinceName(@Param("provinceName") String provinceName);
     
     @Query("SELECT COUNT(ar) FROM AttendanceRecord ar WHERE ar.event = :event")
@@ -83,16 +171,68 @@ public interface AttendanceRecordRepository extends JpaRepository<AttendanceReco
     @Query("SELECT COUNT(ar) FROM AttendanceRecord ar WHERE ar.event = :event AND ar.checkOutTime IS NULL")
     long countActiveAttendanceByEvent(@Param("event") Event event);
     
-    @Query("SELECT COUNT(ar) FROM AttendanceRecord ar WHERE ar.registration.attendee.location.cell.sector.district.province.id = :provinceId")
+    @Query("""
+            SELECT COUNT(DISTINCT ar) FROM AttendanceRecord ar
+            LEFT JOIN ar.registration.attendee.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE
+                (loc.locationType = 'PROVINCE' AND loc.id = :provinceId)
+             OR (loc.locationType = 'DISTRICT' AND parent1.id = :provinceId)
+             OR (loc.locationType = 'SECTOR' AND parent2.id = :provinceId)
+             OR (loc.locationType = 'CELL' AND parent3.id = :provinceId)
+             OR (loc.locationType = 'VILLAGE' AND parent4.id = :provinceId)
+            """)
     long countByProvinceId(@Param("provinceId") Long provinceId);
     
-    @Query("SELECT COUNT(ar) FROM AttendanceRecord ar WHERE ar.registration.attendee.location.cell.sector.district.province.name = :provinceName")
+    @Query("""
+            SELECT COUNT(DISTINCT ar) FROM AttendanceRecord ar
+            LEFT JOIN ar.registration.attendee.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE
+                (loc.locationType = 'PROVINCE' AND loc.name = :provinceName)
+             OR (loc.locationType = 'DISTRICT' AND parent1.name = :provinceName)
+             OR (loc.locationType = 'SECTOR' AND parent2.name = :provinceName)
+             OR (loc.locationType = 'CELL' AND parent3.name = :provinceName)
+             OR (loc.locationType = 'VILLAGE' AND parent4.name = :provinceName)
+            """)
     long countByProvinceName(@Param("provinceName") String provinceName);
     
     // Pagination for location-based queries
-    @Query("SELECT ar FROM AttendanceRecord ar WHERE ar.registration.attendee.location.cell.sector.district.province.id = :provinceId")
+    @Query("""
+            SELECT DISTINCT ar FROM AttendanceRecord ar
+            LEFT JOIN ar.registration.attendee.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE
+                (loc.locationType = 'PROVINCE' AND loc.id = :provinceId)
+             OR (loc.locationType = 'DISTRICT' AND parent1.id = :provinceId)
+             OR (loc.locationType = 'SECTOR' AND parent2.id = :provinceId)
+             OR (loc.locationType = 'CELL' AND parent3.id = :provinceId)
+             OR (loc.locationType = 'VILLAGE' AND parent4.id = :provinceId)
+            """)
     Page<AttendanceRecord> findByProvinceId(@Param("provinceId") Long provinceId, Pageable pageable);
     
-    @Query("SELECT ar FROM AttendanceRecord ar WHERE ar.registration.attendee.location.cell.sector.district.province.name = :provinceName")
+    @Query("""
+            SELECT DISTINCT ar FROM AttendanceRecord ar
+            LEFT JOIN ar.registration.attendee.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE
+                (loc.locationType = 'PROVINCE' AND loc.name = :provinceName)
+             OR (loc.locationType = 'DISTRICT' AND parent1.name = :provinceName)
+             OR (loc.locationType = 'SECTOR' AND parent2.name = :provinceName)
+             OR (loc.locationType = 'CELL' AND parent3.name = :provinceName)
+             OR (loc.locationType = 'VILLAGE' AND parent4.name = :provinceName)
+            """)
     Page<AttendanceRecord> findByProvinceName(@Param("provinceName") String provinceName, Pageable pageable);
 }

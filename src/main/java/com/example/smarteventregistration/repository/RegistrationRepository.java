@@ -17,7 +17,7 @@ import java.util.Optional;
 @Repository
 public interface RegistrationRepository extends JpaRepository<Registration, Long> {
     
-    // findBy methods
+
     List<Registration> findByEvent(Event event);
     List<Registration> findByEventId(Long eventId);
     List<Registration> findByAttendee(Person attendee);
@@ -34,14 +34,14 @@ public interface RegistrationRepository extends JpaRepository<Registration, Long
     Optional<Registration> findByUniqueRegistrationToken(String token);
     Optional<Registration> findByQrCodeHash(String qrCodeHash);
     
-    // existsBy methods
+
     boolean existsByEventAndAttendeeEmail(Event event, String attendeeEmail);
     boolean existsByEventAndAttendee(Event event, Person attendee);
     boolean existsByAttendeeEmail(String attendeeEmail);
     boolean existsByStatus(Registration.RegistrationStatus status);
     boolean existsByUniqueRegistrationToken(String token);
     
-    // Sorting methods
+
     List<Registration> findAllByOrderByRegistrationDateDesc();
     List<Registration> findAllByOrderByCreatedAtDesc();
     List<Registration> findByEventOrderByRegistrationDateDesc(Event event);
@@ -49,7 +49,7 @@ public interface RegistrationRepository extends JpaRepository<Registration, Long
     List<Registration> findByStatusOrderByRegistrationDateDesc(Registration.RegistrationStatus status);
     List<Registration> findByAttendeeNameContainingIgnoreCaseOrderByRegistrationDateDesc(String attendeeName);
     
-    // Pagination methods
+
     Page<Registration> findAll(Pageable pageable);
     Page<Registration> findByEvent(Event event, Pageable pageable);
     Page<Registration> findByAttendee(Person attendee, Pageable pageable);
@@ -57,30 +57,118 @@ public interface RegistrationRepository extends JpaRepository<Registration, Long
     Page<Registration> findByAttendeeNameContainingIgnoreCase(String attendeeName, Pageable pageable);
     Page<Registration> findByAttendeeEmailContainingIgnoreCase(String attendeeEmail, Pageable pageable);
     
-    // Custom query methods for location-based queries
-    @Query("SELECT r FROM Registration r WHERE r.attendee.location.cell.sector.district.province.id = :provinceId")
+
+    @Query("""
+            SELECT DISTINCT r FROM Registration r
+            LEFT JOIN r.attendee.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE
+                (loc.locationType = 'PROVINCE' AND loc.id = :provinceId)
+             OR (loc.locationType = 'DISTRICT' AND parent1.id = :provinceId)
+             OR (loc.locationType = 'SECTOR' AND parent2.id = :provinceId)
+             OR (loc.locationType = 'CELL' AND parent3.id = :provinceId)
+             OR (loc.locationType = 'VILLAGE' AND parent4.id = :provinceId)
+            """)
     List<Registration> findByProvinceId(@Param("provinceId") Long provinceId);
     
-    @Query("SELECT r FROM Registration r WHERE r.attendee.location.cell.sector.district.province.name = :provinceName")
+    @Query("""
+            SELECT DISTINCT r FROM Registration r
+            LEFT JOIN r.attendee.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE
+                (loc.locationType = 'PROVINCE' AND loc.name = :provinceName)
+             OR (loc.locationType = 'DISTRICT' AND parent1.name = :provinceName)
+             OR (loc.locationType = 'SECTOR' AND parent2.name = :provinceName)
+             OR (loc.locationType = 'CELL' AND parent3.name = :provinceName)
+             OR (loc.locationType = 'VILLAGE' AND parent4.name = :provinceName)
+            """)
     List<Registration> findByProvinceName(@Param("provinceName") String provinceName);
     
-    @Query("SELECT r FROM Registration r WHERE r.event.organizer.person.location.cell.sector.district.province.id = :provinceId")
+    @Query("""
+            SELECT DISTINCT r FROM Registration r
+            LEFT JOIN r.event.organizer.person.location eventLoc
+            LEFT JOIN eventLoc.parent eParent1
+            LEFT JOIN eParent1.parent eParent2
+            LEFT JOIN eParent2.parent eParent3
+            LEFT JOIN eParent3.parent eParent4
+            WHERE
+                (eventLoc.locationType = 'PROVINCE' AND eventLoc.id = :provinceId)
+             OR (eventLoc.locationType = 'DISTRICT' AND eParent1.id = :provinceId)
+             OR (eventLoc.locationType = 'SECTOR' AND eParent2.id = :provinceId)
+             OR (eventLoc.locationType = 'CELL' AND eParent3.id = :provinceId)
+             OR (eventLoc.locationType = 'VILLAGE' AND eParent4.id = :provinceId)
+            """)
     List<Registration> findByEventProvinceId(@Param("provinceId") Long provinceId);
     
-    @Query("SELECT r FROM Registration r WHERE r.event.organizer.person.location.cell.sector.district.province.name = :provinceName")
+    @Query("""
+            SELECT DISTINCT r FROM Registration r
+            LEFT JOIN r.event.organizer.person.location eventLoc
+            LEFT JOIN eventLoc.parent eParent1
+            LEFT JOIN eParent1.parent eParent2
+            LEFT JOIN eParent2.parent eParent3
+            LEFT JOIN eParent3.parent eParent4
+            WHERE
+                (eventLoc.locationType = 'PROVINCE' AND eventLoc.name = :provinceName)
+             OR (eventLoc.locationType = 'DISTRICT' AND eParent1.name = :provinceName)
+             OR (eventLoc.locationType = 'SECTOR' AND eParent2.name = :provinceName)
+             OR (eventLoc.locationType = 'CELL' AND eParent3.name = :provinceName)
+             OR (eventLoc.locationType = 'VILLAGE' AND eParent4.name = :provinceName)
+            """)
     List<Registration> findByEventProvinceName(@Param("provinceName") String provinceName);
     
-    @Query("SELECT r FROM Registration r WHERE r.attendee.location.cell.sector.district.id = :districtId")
+    @Query("""
+            SELECT DISTINCT r FROM Registration r
+            LEFT JOIN r.attendee.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            WHERE
+                (loc.locationType = 'DISTRICT' AND loc.id = :districtId)
+             OR (loc.locationType = 'SECTOR' AND parent1.id = :districtId)
+             OR (loc.locationType = 'CELL' AND parent2.id = :districtId)
+             OR (loc.locationType = 'VILLAGE' AND parent3.id = :districtId)
+            """)
     List<Registration> findByDistrictId(@Param("districtId") Long districtId);
     
-    @Query("SELECT r FROM Registration r WHERE r.attendee.location.cell.sector.district.name = :districtName")
+    @Query("""
+            SELECT DISTINCT r FROM Registration r
+            LEFT JOIN r.attendee.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            WHERE
+                (loc.locationType = 'DISTRICT' AND loc.name = :districtName)
+             OR (loc.locationType = 'SECTOR' AND parent1.name = :districtName)
+             OR (loc.locationType = 'CELL' AND parent2.name = :districtName)
+             OR (loc.locationType = 'VILLAGE' AND parent3.name = :districtName)
+            """)
     List<Registration> findByDistrictName(@Param("districtName") String districtName);
     
-    // Complex queries
+
     @Query("SELECT r FROM Registration r WHERE r.event = :event AND r.status = :status")
     List<Registration> findByEventAndStatus(@Param("event") Event event, @Param("status") Registration.RegistrationStatus status);
     
-    @Query("SELECT r FROM Registration r WHERE r.attendee.location.cell.sector.district.province.name = :provinceName AND r.status = :status")
+    @Query("""
+            SELECT DISTINCT r FROM Registration r
+            LEFT JOIN r.attendee.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE (
+                (loc.locationType = 'PROVINCE' AND loc.name = :provinceName)
+             OR (loc.locationType = 'DISTRICT' AND parent1.name = :provinceName)
+             OR (loc.locationType = 'SECTOR' AND parent2.name = :provinceName)
+             OR (loc.locationType = 'CELL' AND parent3.name = :provinceName)
+             OR (loc.locationType = 'VILLAGE' AND parent4.name = :provinceName)
+            ) AND r.status = :status
+            """)
     List<Registration> findByProvinceNameAndStatus(@Param("provinceName") String provinceName, @Param("status") Registration.RegistrationStatus status);
     
     @Query("SELECT COUNT(r) FROM Registration r WHERE r.event = :event")
@@ -89,16 +177,68 @@ public interface RegistrationRepository extends JpaRepository<Registration, Long
     @Query("SELECT COUNT(r) FROM Registration r WHERE r.event = :event AND r.status = :status")
     long countByEventAndStatus(@Param("event") Event event, @Param("status") Registration.RegistrationStatus status);
     
-    @Query("SELECT COUNT(r) FROM Registration r WHERE r.attendee.location.cell.sector.district.province.id = :provinceId")
+    @Query("""
+            SELECT COUNT(DISTINCT r) FROM Registration r
+            LEFT JOIN r.attendee.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE
+                (loc.locationType = 'PROVINCE' AND loc.id = :provinceId)
+             OR (loc.locationType = 'DISTRICT' AND parent1.id = :provinceId)
+             OR (loc.locationType = 'SECTOR' AND parent2.id = :provinceId)
+             OR (loc.locationType = 'CELL' AND parent3.id = :provinceId)
+             OR (loc.locationType = 'VILLAGE' AND parent4.id = :provinceId)
+            """)
     long countByProvinceId(@Param("provinceId") Long provinceId);
     
-    @Query("SELECT COUNT(r) FROM Registration r WHERE r.attendee.location.cell.sector.district.province.name = :provinceName")
+    @Query("""
+            SELECT COUNT(DISTINCT r) FROM Registration r
+            LEFT JOIN r.attendee.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE
+                (loc.locationType = 'PROVINCE' AND loc.name = :provinceName)
+             OR (loc.locationType = 'DISTRICT' AND parent1.name = :provinceName)
+             OR (loc.locationType = 'SECTOR' AND parent2.name = :provinceName)
+             OR (loc.locationType = 'CELL' AND parent3.name = :provinceName)
+             OR (loc.locationType = 'VILLAGE' AND parent4.name = :provinceName)
+            """)
     long countByProvinceName(@Param("provinceName") String provinceName);
     
     // Pagination for location-based queries
-    @Query("SELECT r FROM Registration r WHERE r.attendee.location.cell.sector.district.province.id = :provinceId")
+    @Query("""
+            SELECT DISTINCT r FROM Registration r
+            LEFT JOIN r.attendee.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE
+                (loc.locationType = 'PROVINCE' AND loc.id = :provinceId)
+             OR (loc.locationType = 'DISTRICT' AND parent1.id = :provinceId)
+             OR (loc.locationType = 'SECTOR' AND parent2.id = :provinceId)
+             OR (loc.locationType = 'CELL' AND parent3.id = :provinceId)
+             OR (loc.locationType = 'VILLAGE' AND parent4.id = :provinceId)
+            """)
     Page<Registration> findByProvinceId(@Param("provinceId") Long provinceId, Pageable pageable);
     
-    @Query("SELECT r FROM Registration r WHERE r.attendee.location.cell.sector.district.province.name = :provinceName")
+    @Query("""
+            SELECT DISTINCT r FROM Registration r
+            LEFT JOIN r.attendee.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE
+                (loc.locationType = 'PROVINCE' AND loc.name = :provinceName)
+             OR (loc.locationType = 'DISTRICT' AND parent1.name = :provinceName)
+             OR (loc.locationType = 'SECTOR' AND parent2.name = :provinceName)
+             OR (loc.locationType = 'CELL' AND parent3.name = :provinceName)
+             OR (loc.locationType = 'VILLAGE' AND parent4.name = :provinceName)
+            """)
     Page<Registration> findByProvinceName(@Param("provinceName") String provinceName, Pageable pageable);
 }

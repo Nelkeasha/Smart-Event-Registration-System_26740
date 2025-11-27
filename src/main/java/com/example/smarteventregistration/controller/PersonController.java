@@ -51,6 +51,16 @@ public class PersonController {
         }
     }
     
+    @GetMapping("/sorted")
+    public ResponseEntity<List<PersonDTO>> getAllPersonsSorted() {
+        try {
+            List<PersonDTO> persons = personService.getPersonsOrderedByFirstName().stream().map(PersonDTO::fromEntity).toList();
+            return new ResponseEntity<>(persons, HttpStatus.OK);
+        } catch (Exception e) {
+            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+    
     @GetMapping("/{id}")
     public ResponseEntity<PersonDTO> getPersonById(@PathVariable Long id) {
         Optional<Person> person = personService.getPersonById(id);

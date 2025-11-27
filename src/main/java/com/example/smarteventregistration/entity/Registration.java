@@ -73,7 +73,7 @@ public class Registration {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
     
-    // One-to-One relationship with AttendanceRecord
+
     @OneToOne(mappedBy = "registration", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private AttendanceRecord attendanceRecord;
     

@@ -1,7 +1,7 @@
 package com.example.smarteventregistration.dto;
 
+import com.example.smarteventregistration.entity.Location;
 import com.example.smarteventregistration.entity.Person;
-import com.example.smarteventregistration.entity.Village;
 
 import java.time.LocalDateTime;
 
@@ -33,7 +33,7 @@ public class PersonDTO {
         return dto;
     }
 
-    public static Person toEntity(PersonDTO dto, Village village) {
+    public static Person toEntity(PersonDTO dto, Location location) {
         if (dto == null) return null;
         Person p = new Person();
         p.setId(dto.id);
@@ -45,8 +45,8 @@ public class PersonDTO {
             p.setGender(Person.Gender.valueOf(dto.gender));
         }
         p.setNationalId(dto.nationalId);
-        if (village != null) {
-            p.setLocation(village);
+        if (location != null) {
+            p.setLocation(location);
         }
         return p;
     }

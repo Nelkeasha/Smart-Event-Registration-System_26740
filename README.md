@@ -6,8 +6,8 @@ This Spring Boot application fulfills all the mandatory requirements for the Web
 
 ### ✅ **Technical Requirements Met**
 
-1. **Project Structure** - Contains **7 well-defined entity classes** with complete CRUD implementation:
-   - `Province`, `District`, `Sector`, `Cell`, `Village` (Rwandan Location hierarchy)
+1. **Project Structure** - Contains **6 core entity classes** with complete CRUD implementation:
+   - `Location` (single table covering Province → District → Sector → Cell → Village)
    - `Person`, `Organizer`, `Event`, `Registration`, `AttendanceRecord` (Business entities)
 
 2. **JPA Repository Methods** - Comprehensive implementation including:
@@ -16,12 +16,12 @@ This Spring Boot application fulfills all the mandatory requirements for the Web
    - **Sorting and Pagination** features (implemented in all services)
    - Custom query methods with `@Query` annotations
 
-3. **Rwandan Location Table** - Complete administrative structure:
-   - **Province → District → Sector → Cell → Village** hierarchy
-   - Proper inheritance using `@Inheritance(strategy = InheritanceType.JOINED)`
+3. **Rwandan Location Table** - Complete administrative structure modeled by a single table:
+   - **Province → District → Sector → Cell → Village** stored in one entity using a `LocationType` enum and `parent_id`
+   - Self-referential helper methods (`getProvince()`, `getDistrict()`, …) allow walking the hierarchy from any node
    - Accurate representation of Rwandan administrative divisions
 
-4. **User and Location Relationship** - Person entity linked to Village with API endpoints:
+4. **User and Location Relationship** - Person entity linked directly to `Location` (typically a village) with API endpoints:
    - `/api/persons/location/province/id/{provinceId}`
    - `/api/persons/location/province/name/{provinceName}`
    - `/api/persons/location/district/id/{districtId}`
@@ -30,26 +30,26 @@ This Spring Boot application fulfills all the mandatory requirements for the Web
 
 5. **Entity Relationships** - All three relationship types implemented:
    - **One-to-One**: `Person ↔ Organizer`, `Registration ↔ AttendanceRecord`
-   - **One-to-Many**: `Province → District → Sector → Cell → Village`, `Event → Registration`
+   - **One-to-Many**: `Location (parent chain Province → … → Village)`, `Event → Registration`
    - **Many-to-Many**: `Event ↔ Person` (Co-organizers)
 
 ## 🏗️ **Architecture Overview**
 
 ### **Entity Hierarchy**
 ```
-Location (Abstract)
-├── Province
-├── District  
-├── Sector
-├── Cell
-└── Village
+Location (single table)
+├── locationType = PROVINCE      parent = null
+├── locationType = DISTRICT      parent → Province
+├── locationType = SECTOR        parent → District
+├── locationType = CELL          parent → Sector
+└── locationType = VILLAGE       parent → Cell
 
 Business Entities
-├── Person (User)
-├── Organizer
-├── Event
-├── Registration
-└── AttendanceRecord
+├── Person (User) ──► Location
+├── Organizer       ──► Person
+├── Event           ──► Organizer
+├── Registration    ──► Event & Person
+└── AttendanceRecord ─► Registration & Event
 ```
 
 ## Entity Relationship Diagram
@@ -143,9 +143,11 @@ GET    /api/registrations/location/province/id/{provinceId}
 GET    /api/registrations/location/province/name/{provinceName}
 
 # QR & Attendance
-POST   /api/registrations/{id}/qr/issue       - Issue QR payload and hash
-POST   /api/registrations/{id}/qr/revoke      - Revoke QR
-POST   /api/registrations/{id}/check-in       - Create attendance record
+POST   /api/registrations/{id}/qr/issue       - Issue QR payload and hash (fills qrCodeHash, qrIssuedAt)
+POST   /api/registrations/{id}/qr/revoke      - Revoke QR (clears hash, sets qrRevokedAt)
+GET    /api/registrations/{id}/qr.png         - Download QR image
+GET    /api/registrations/validate/hash/{hash}- Validate QR hash
+POST   /api/registrations/{id}/check-in       - Create attendance record (method, scanner details)
 ```
 
 ### **Notifications**
@@ -157,13 +159,22 @@ POST   /api/notifications/{id}/read                                 - Mark as re
 
 ## 📊 **Database Schema**
 
-### **Location Tables**
-- `locations` (base table)
-- `provinces` (extends locations)
-- `districts` (extends locations)
-- `sectors` (extends locations)
-- `cells` (extends locations)
-- `villages` (extends locations)
+### **Location Table**
+`locations`
+
+| Column          | Type            | Description                                                   |
+|-----------------|-----------------|---------------------------------------------------------------|
+| `id`            | BIGSERIAL (PK)  | Unique identifier                                             |
+| `name`          | VARCHAR         | Display name                                                  |
+| `code`          | VARCHAR UNIQUE  | Short lookup code (required, unique across all levels)        |
+| `description`   | VARCHAR         | Optional description                                          |
+| `location_type` | VARCHAR         | Enum: PROVINCE, DISTRICT, SECTOR, CELL, VILLAGE               |
+| `parent_id`     | BIGINT (FK)     | Self-reference to the parent location                         |
+| `population`    | BIGINT          | Optional stats                                                |
+| `area_km2`      | DOUBLE PRECISION| Optional area                                                 |
+| `village_chief` | VARCHAR         | Only used when `location_type = VILLAGE`                      |
+
+This single table replaces the older inheritance hierarchy and stores the entire administrative chain via the `parent_id` relationship.
 
 ### **Business Tables**
 - `persons` (users)
@@ -226,6 +237,12 @@ curl "http://localhost:8080/api/persons/paged?page=0&size=10&sort=firstName,asc"
 # Issue QR for a registration (returns registration with qr fields filled)
 curl -X POST http://localhost:8080/api/registrations/1/qr/issue
 
+# Download QR PNG
+curl -o qr.png http://localhost:8080/api/registrations/1/qr.png
+
+# Validate QR hash (scanner simulation)
+curl http://localhost:8080/api/registrations/validate/hash/{qrCodeHash}
+
 # Revoke QR
 curl -X POST http://localhost:8080/api/registrations/1/qr/revoke
 
@@ -281,4 +298,12 @@ curl -X POST http://localhost:8080/api/notifications/10/read
 - Payment processing
 
 ---
+
+### Postman Testing (Import and Use)
+
+- Import the collection: `postman/SmartEventRegistration.postman_collection.json`
+- Import the environment: `postman/SmartEventRegistration.postman_environment.json`
+- Set `baseUrl` if your server runs on a different port
+- Optional: Run `Auth → POST /api/auth/login` and it will populate `{{token}}` automatically
+- Most requests include tests asserting status codes and basic JSON structure
 

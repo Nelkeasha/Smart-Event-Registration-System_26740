@@ -15,7 +15,7 @@ import java.util.List;
 @Repository
 public interface EventRepository extends JpaRepository<Event, Long> {
     
-    // findBy methods
+
     List<Event> findByTitle(String title);
     List<Event> findByTitleContainingIgnoreCase(String title);
     List<Event> findByLocation(String location);
@@ -32,14 +32,14 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     List<Event> findByRegistrationDeadlineBefore(LocalDateTime deadline);
     List<Event> findByRegistrationDeadlineAfter(LocalDateTime deadline);
     
-    // existsBy methods
+
     boolean existsByTitle(String title);
     boolean existsByOrganizer(Organizer organizer);
     boolean existsByStatus(Event.EventStatus status);
     boolean existsByMaxCapacity(Integer maxCapacity);
     boolean existsByCurrentRegistrationsLessThan(Integer registrations);
     
-    // Sorting methods
+
     List<Event> findAllByOrderByTitleAsc();
     List<Event> findAllByOrderByStartDateTimeAsc();
     List<Event> findAllByOrderByCreatedAtDesc();
@@ -47,18 +47,44 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     List<Event> findByOrganizerOrderByStartDateTimeDesc(Organizer organizer);
     List<Event> findByTitleContainingIgnoreCaseOrderByStartDateTimeAsc(String title);
     
-    // Pagination methods
+
     Page<Event> findAll(Pageable pageable);
     Page<Event> findByStatus(Event.EventStatus status, Pageable pageable);
     Page<Event> findByOrganizer(Organizer organizer, Pageable pageable);
     Page<Event> findByTitleContainingIgnoreCase(String title, Pageable pageable);
     Page<Event> findByLocationContainingIgnoreCase(String location, Pageable pageable);
     
-    // Custom query methods
-    @Query("SELECT e FROM Event e WHERE e.organizer.person.location.cell.sector.district.province.id = :provinceId")
+
+    @Query("""
+            SELECT DISTINCT e FROM Event e
+            LEFT JOIN e.organizer.person.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE
+                (loc.locationType = 'PROVINCE' AND loc.id = :provinceId)
+             OR (loc.locationType = 'DISTRICT' AND parent1.id = :provinceId)
+             OR (loc.locationType = 'SECTOR' AND parent2.id = :provinceId)
+             OR (loc.locationType = 'CELL' AND parent3.id = :provinceId)
+             OR (loc.locationType = 'VILLAGE' AND parent4.id = :provinceId)
+            """)
     List<Event> findByProvinceId(@Param("provinceId") Long provinceId);
     
-    @Query("SELECT e FROM Event e WHERE e.organizer.person.location.cell.sector.district.province.name = :provinceName")
+    @Query("""
+            SELECT DISTINCT e FROM Event e
+            LEFT JOIN e.organizer.person.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE
+                (loc.locationType = 'PROVINCE' AND loc.name = :provinceName)
+             OR (loc.locationType = 'DISTRICT' AND parent1.name = :provinceName)
+             OR (loc.locationType = 'SECTOR' AND parent2.name = :provinceName)
+             OR (loc.locationType = 'CELL' AND parent3.name = :provinceName)
+             OR (loc.locationType = 'VILLAGE' AND parent4.name = :provinceName)
+            """)
     List<Event> findByProvinceName(@Param("provinceName") String provinceName);
     
     @Query("SELECT e FROM Event e WHERE e.status = :status AND e.startDateTime > :currentTime")
@@ -76,8 +102,22 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     @Query("SELECT COUNT(e) FROM Event e WHERE e.status = :status")
     long countByStatus(@Param("status") Event.EventStatus status);
     
-    // Complex queries
-    @Query("SELECT e FROM Event e WHERE e.organizer.person.location.cell.sector.district.province.name = :provinceName AND e.status = :status")
+
+    @Query("""
+            SELECT DISTINCT e FROM Event e
+            LEFT JOIN e.organizer.person.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE (
+                (loc.locationType = 'PROVINCE' AND loc.name = :provinceName)
+             OR (loc.locationType = 'DISTRICT' AND parent1.name = :provinceName)
+             OR (loc.locationType = 'SECTOR' AND parent2.name = :provinceName)
+             OR (loc.locationType = 'CELL' AND parent3.name = :provinceName)
+             OR (loc.locationType = 'VILLAGE' AND parent4.name = :provinceName)
+            ) AND e.status = :status
+            """)
     List<Event> findByProvinceNameAndStatus(@Param("provinceName") String provinceName, @Param("status") Event.EventStatus status);
     
     @Query("SELECT e FROM Event e WHERE e.startDateTime BETWEEN :startDate AND :endDate AND e.status = 'ACTIVE'")
@@ -87,16 +127,68 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     List<Event> findByKeywordInTitleOrDescriptionOrLocation(@Param("keyword") String keyword);
     
     // Pagination for location-based queries
-    @Query("SELECT e FROM Event e WHERE e.organizer.person.location.cell.sector.district.province.id = :provinceId")
+    @Query("""
+            SELECT DISTINCT e FROM Event e
+            LEFT JOIN e.organizer.person.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE
+                (loc.locationType = 'PROVINCE' AND loc.id = :provinceId)
+             OR (loc.locationType = 'DISTRICT' AND parent1.id = :provinceId)
+             OR (loc.locationType = 'SECTOR' AND parent2.id = :provinceId)
+             OR (loc.locationType = 'CELL' AND parent3.id = :provinceId)
+             OR (loc.locationType = 'VILLAGE' AND parent4.id = :provinceId)
+            """)
     Page<Event> findByProvinceId(@Param("provinceId") Long provinceId, Pageable pageable);
     
-    @Query("SELECT e FROM Event e WHERE e.organizer.person.location.cell.sector.district.province.name = :provinceName")
+    @Query("""
+            SELECT DISTINCT e FROM Event e
+            LEFT JOIN e.organizer.person.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE
+                (loc.locationType = 'PROVINCE' AND loc.name = :provinceName)
+             OR (loc.locationType = 'DISTRICT' AND parent1.name = :provinceName)
+             OR (loc.locationType = 'SECTOR' AND parent2.name = :provinceName)
+             OR (loc.locationType = 'CELL' AND parent3.name = :provinceName)
+             OR (loc.locationType = 'VILLAGE' AND parent4.name = :provinceName)
+            """)
     Page<Event> findByProvinceName(@Param("provinceName") String provinceName, Pageable pageable);
     
     // Count methods for location-based queries
-    @Query("SELECT COUNT(e) FROM Event e WHERE e.organizer.person.location.cell.sector.district.province.id = :provinceId")
+    @Query("""
+            SELECT COUNT(DISTINCT e) FROM Event e
+            LEFT JOIN e.organizer.person.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE
+                (loc.locationType = 'PROVINCE' AND loc.id = :provinceId)
+             OR (loc.locationType = 'DISTRICT' AND parent1.id = :provinceId)
+             OR (loc.locationType = 'SECTOR' AND parent2.id = :provinceId)
+             OR (loc.locationType = 'CELL' AND parent3.id = :provinceId)
+             OR (loc.locationType = 'VILLAGE' AND parent4.id = :provinceId)
+            """)
     long countByProvinceId(@Param("provinceId") Long provinceId);
     
-    @Query("SELECT COUNT(e) FROM Event e WHERE e.organizer.person.location.cell.sector.district.province.name = :provinceName")
+    @Query("""
+            SELECT COUNT(DISTINCT e) FROM Event e
+            LEFT JOIN e.organizer.person.location loc
+            LEFT JOIN loc.parent parent1
+            LEFT JOIN parent1.parent parent2
+            LEFT JOIN parent2.parent parent3
+            LEFT JOIN parent3.parent parent4
+            WHERE
+                (loc.locationType = 'PROVINCE' AND loc.name = :provinceName)
+             OR (loc.locationType = 'DISTRICT' AND parent1.name = :provinceName)
+             OR (loc.locationType = 'SECTOR' AND parent2.name = :provinceName)
+             OR (loc.locationType = 'CELL' AND parent3.name = :provinceName)
+             OR (loc.locationType = 'VILLAGE' AND parent4.name = :provinceName)
+            """)
     long countByProvinceName(@Param("provinceName") String provinceName);
 }

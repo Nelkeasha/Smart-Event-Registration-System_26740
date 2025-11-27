@@ -31,7 +31,7 @@ public class EventController {
     @Autowired
     private EventMapper eventMapper;
     
-    // Basic CRUD operations
+
     @PostMapping
     public ResponseEntity<EventDTO> createEvent(@RequestBody Event event) {
         try {
@@ -92,8 +92,7 @@ public class EventController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
-    
-    // Search and filter operations
+
     @GetMapping("/search/title/{title}")
     public ResponseEntity<List<EventDTO>> getEventsByTitle(@PathVariable String title) {
         try {
@@ -184,7 +183,7 @@ public class EventController {
         }
     }
     
-    // Location-based queries (Key requirement for midterm)
+
     @GetMapping("/location/province/id/{provinceId}")
     public ResponseEntity<List<EventDTO>> getEventsByProvinceId(@PathVariable Long provinceId) {
         try {
@@ -225,7 +224,7 @@ public class EventController {
         }
     }
     
-    // Complex location-based queries
+
     @GetMapping("/location/province/name/{provinceName}/status/{status}")
     public ResponseEntity<List<EventDTO>> getEventsByProvinceNameAndStatus(
             @PathVariable String provinceName, 
@@ -252,7 +251,7 @@ public class EventController {
         }
     }
     
-    // Count operations
+
     @GetMapping("/count/organizer/{organizerId}")
     public ResponseEntity<Long> countEventsByOrganizerId(@PathVariable Long organizerId) {
         try {
@@ -298,7 +297,7 @@ public class EventController {
         }
     }
     
-    // Exists checks
+
     @GetMapping("/exists/title/{title}")
     public ResponseEntity<Boolean> existsByTitle(@PathVariable String title) {
         try {

@@ -13,7 +13,6 @@ import com.example.smarteventregistration.service.OrganizerService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 import java.util.Optional;
@@ -42,8 +41,13 @@ public class OrganizerController {
         this.organizerMapper = organizerMapper;
     }
 
+    @PostMapping
+    public ResponseEntity<OrganizerDTO> create(@RequestBody Organizer organizer) {
+        Organizer created = organizerService.createOrganizer(organizer);
+        return new ResponseEntity<>(organizerMapper.toDto(created), HttpStatus.CREATED);
+    }
+
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
     public ResponseEntity<List<OrganizerDTO>> list() {
         List<OrganizerDTO> dtos = organizerService.getAllOrganizers().stream()
                 .map(organizerMapper::toDto)
@@ -52,7 +56,6 @@ public class OrganizerController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
     public ResponseEntity<OrganizerDTO> get(@PathVariable Long id) {
         Optional<Organizer> o = organizerService.getOrganizerById(id);
         return o.map(value -> new ResponseEntity<>(organizerMapper.toDto(value), HttpStatus.OK))
@@ -60,7 +63,6 @@ public class OrganizerController {
     }
 
     @GetMapping("/{id}/dashboard/summary")
-    @PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
     public ResponseEntity<OrganizerSummaryDTO> summary(@PathVariable Long id) {
         Optional<Organizer> opt = organizerService.getOrganizerById(id);
         if (opt.isEmpty()) return new ResponseEntity<>(HttpStatus.NOT_FOUND);
@@ -80,7 +82,6 @@ public class OrganizerController {
     }
 
     @GetMapping("/{id}/dashboard/events")
-    @PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
     public ResponseEntity<List<EventDashboardDTO>> eventsDashboard(@PathVariable Long id) {
         Optional<Organizer> opt = organizerService.getOrganizerById(id);
         if (opt.isEmpty()) return new ResponseEntity<>(HttpStatus.NOT_FOUND);

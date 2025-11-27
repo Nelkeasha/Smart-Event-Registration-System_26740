@@ -1,7 +1,7 @@
 package com.example.smarteventregistration.repository;
 
+import com.example.smarteventregistration.entity.Location;
 import com.example.smarteventregistration.entity.Person;
-import com.example.smarteventregistration.entity.Village;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -24,7 +24,7 @@ public interface PersonRepository extends JpaRepository<Person, Long> {
     List<Person> findByFirstNameAndLastName(String firstName, String lastName);
     Optional<Person> findByEmail(String email);
     List<Person> findByPhoneNumber(String phoneNumber);
-    List<Person> findByLocation(Village location);
+    List<Person> findByLocation(Location location);
     List<Person> findByLocationId(Long locationId);
     List<Person> findByGender(Person.Gender gender);
     List<Person> findByNationalId(String nationalId);
@@ -35,63 +35,117 @@ public interface PersonRepository extends JpaRepository<Person, Long> {
     boolean existsByEmail(String email);
     boolean existsByPhoneNumber(String phoneNumber);
     boolean existsByNationalId(String nationalId);
-    boolean existsByLocation(Village location);
+    boolean existsByLocation(Location location);
     boolean existsByGender(Person.Gender gender);
     
     // Sorting methods
     List<Person> findAllByOrderByFirstNameAsc();
     List<Person> findAllByOrderByLastNameAsc();
     List<Person> findAllByOrderByCreatedAtDesc();
-    List<Person> findByLocationOrderByFirstNameAsc(Village location);
+    List<Person> findByLocationOrderByFirstNameAsc(Location location);
     List<Person> findByGenderOrderByFirstNameAsc(Person.Gender gender);
     List<Person> findByFirstNameContainingIgnoreCaseOrderByLastNameAsc(String firstName);
     
     // Pagination methods
     Page<Person> findAll(Pageable pageable);
-    Page<Person> findByLocation(Village location, Pageable pageable);
+    Page<Person> findByLocation(Location location, Pageable pageable);
     Page<Person> findByGender(Person.Gender gender, Pageable pageable);
     Page<Person> findByFirstNameContainingIgnoreCase(String firstName, Pageable pageable);
     Page<Person> findByLastNameContainingIgnoreCase(String lastName, Pageable pageable);
     
-    // Custom query methods for location-based queries
-    @Query("SELECT p FROM Person p WHERE p.location.cell.sector.district.province.id = :provinceId")
+    // Location-based queries using hierarchy traversal
+    @Query("SELECT DISTINCT p FROM Person p JOIN Location l ON p.location.id = l.id " +
+           "WHERE (l.locationType = 'PROVINCE' AND l.id = :provinceId) OR " +
+           "(l.locationType = 'DISTRICT' AND l.parent.id = :provinceId) OR " +
+           "(l.locationType = 'SECTOR' AND l.parent.parent.id = :provinceId) OR " +
+           "(l.locationType = 'CELL' AND l.parent.parent.parent.id = :provinceId) OR " +
+           "(l.locationType = 'VILLAGE' AND l.parent.parent.parent.parent.id = :provinceId)")
     List<Person> findByProvinceId(@Param("provinceId") Long provinceId);
     
-    @Query("SELECT p FROM Person p WHERE p.location.cell.sector.district.province.name = :provinceName")
+    @Query("SELECT DISTINCT p FROM Person p JOIN Location l ON p.location.id = l.id " +
+           "WHERE (l.locationType = 'PROVINCE' AND l.name = :provinceName) OR " +
+           "(l.locationType = 'DISTRICT' AND l.parent.name = :provinceName) OR " +
+           "(l.locationType = 'SECTOR' AND l.parent.parent.name = :provinceName) OR " +
+           "(l.locationType = 'CELL' AND l.parent.parent.parent.name = :provinceName) OR " +
+           "(l.locationType = 'VILLAGE' AND l.parent.parent.parent.parent.name = :provinceName)")
     List<Person> findByProvinceName(@Param("provinceName") String provinceName);
     
-    @Query("SELECT p FROM Person p WHERE p.location.cell.sector.district.id = :districtId")
+    @Query("SELECT DISTINCT p FROM Person p JOIN Location l ON p.location.id = l.id " +
+           "WHERE (l.locationType = 'DISTRICT' AND l.id = :districtId) OR " +
+           "(l.locationType = 'SECTOR' AND l.parent.id = :districtId) OR " +
+           "(l.locationType = 'CELL' AND l.parent.parent.id = :districtId) OR " +
+           "(l.locationType = 'VILLAGE' AND l.parent.parent.parent.id = :districtId)")
     List<Person> findByDistrictId(@Param("districtId") Long districtId);
     
-    @Query("SELECT p FROM Person p WHERE p.location.cell.sector.district.name = :districtName")
+    @Query("SELECT DISTINCT p FROM Person p JOIN Location l ON p.location.id = l.id " +
+           "WHERE (l.locationType = 'DISTRICT' AND l.name = :districtName) OR " +
+           "(l.locationType = 'SECTOR' AND l.parent.name = :districtName) OR " +
+           "(l.locationType = 'CELL' AND l.parent.parent.name = :districtName) OR " +
+           "(l.locationType = 'VILLAGE' AND l.parent.parent.parent.name = :districtName)")
     List<Person> findByDistrictName(@Param("districtName") String districtName);
     
-    @Query("SELECT p FROM Person p WHERE p.location.cell.sector.id = :sectorId")
+    @Query("SELECT DISTINCT p FROM Person p JOIN Location l ON p.location.id = l.id " +
+           "WHERE (l.locationType = 'SECTOR' AND l.id = :sectorId) OR " +
+           "(l.locationType = 'CELL' AND l.parent.id = :sectorId) OR " +
+           "(l.locationType = 'VILLAGE' AND l.parent.parent.id = :sectorId)")
     List<Person> findBySectorId(@Param("sectorId") Long sectorId);
     
-    @Query("SELECT p FROM Person p WHERE p.location.cell.sector.name = :sectorName")
+    @Query("SELECT DISTINCT p FROM Person p JOIN Location l ON p.location.id = l.id " +
+           "WHERE (l.locationType = 'SECTOR' AND l.name = :sectorName) OR " +
+           "(l.locationType = 'CELL' AND l.parent.name = :sectorName) OR " +
+           "(l.locationType = 'VILLAGE' AND l.parent.parent.name = :sectorName)")
     List<Person> findBySectorName(@Param("sectorName") String sectorName);
     
-    @Query("SELECT p FROM Person p WHERE p.location.cell.id = :cellId")
+    @Query("SELECT DISTINCT p FROM Person p JOIN Location l ON p.location.id = l.id " +
+           "WHERE (l.locationType = 'CELL' AND l.id = :cellId) OR " +
+           "(l.locationType = 'VILLAGE' AND l.parent.id = :cellId)")
     List<Person> findByCellId(@Param("cellId") Long cellId);
     
-    @Query("SELECT p FROM Person p WHERE p.location.cell.name = :cellName")
+    @Query("SELECT DISTINCT p FROM Person p JOIN Location l ON p.location.id = l.id " +
+           "WHERE (l.locationType = 'CELL' AND l.name = :cellName) OR " +
+           "(l.locationType = 'VILLAGE' AND l.parent.name = :cellName)")
     List<Person> findByCellName(@Param("cellName") String cellName);
     
-    // Complex queries
-    @Query("SELECT p FROM Person p WHERE p.location.cell.sector.district.province.name = :provinceName AND p.gender = :gender")
+    // Complex location-based queries
+    @Query("SELECT DISTINCT p FROM Person p JOIN Location l ON p.location.id = l.id " +
+           "WHERE ((l.locationType = 'PROVINCE' AND l.name = :provinceName) OR " +
+           "(l.locationType = 'DISTRICT' AND l.parent.name = :provinceName) OR " +
+           "(l.locationType = 'SECTOR' AND l.parent.parent.name = :provinceName) OR " +
+           "(l.locationType = 'CELL' AND l.parent.parent.parent.name = :provinceName) OR " +
+           "(l.locationType = 'VILLAGE' AND l.parent.parent.parent.parent.name = :provinceName)) " +
+           "AND p.gender = :gender")
     List<Person> findByProvinceNameAndGender(@Param("provinceName") String provinceName, @Param("gender") Person.Gender gender);
     
-    @Query("SELECT COUNT(p) FROM Person p WHERE p.location.cell.sector.district.province.id = :provinceId")
+    @Query("SELECT COUNT(DISTINCT p) FROM Person p JOIN Location l ON p.location.id = l.id " +
+           "WHERE (l.locationType = 'PROVINCE' AND l.id = :provinceId) OR " +
+           "(l.locationType = 'DISTRICT' AND l.parent.id = :provinceId) OR " +
+           "(l.locationType = 'SECTOR' AND l.parent.parent.id = :provinceId) OR " +
+           "(l.locationType = 'CELL' AND l.parent.parent.parent.id = :provinceId) OR " +
+           "(l.locationType = 'VILLAGE' AND l.parent.parent.parent.parent.id = :provinceId)")
     long countByProvinceId(@Param("provinceId") Long provinceId);
     
-    @Query("SELECT COUNT(p) FROM Person p WHERE p.location.cell.sector.district.province.name = :provinceName")
+    @Query("SELECT COUNT(DISTINCT p) FROM Person p JOIN Location l ON p.location.id = l.id " +
+           "WHERE (l.locationType = 'PROVINCE' AND l.name = :provinceName) OR " +
+           "(l.locationType = 'DISTRICT' AND l.parent.name = :provinceName) OR " +
+           "(l.locationType = 'SECTOR' AND l.parent.parent.name = :provinceName) OR " +
+           "(l.locationType = 'CELL' AND l.parent.parent.parent.name = :provinceName) OR " +
+           "(l.locationType = 'VILLAGE' AND l.parent.parent.parent.parent.name = :provinceName)")
     long countByProvinceName(@Param("provinceName") String provinceName);
     
     // Pagination for location-based queries
-    @Query("SELECT p FROM Person p WHERE p.location.cell.sector.district.province.id = :provinceId")
+    @Query("SELECT DISTINCT p FROM Person p JOIN Location l ON p.location.id = l.id " +
+           "WHERE (l.locationType = 'PROVINCE' AND l.id = :provinceId) OR " +
+           "(l.locationType = 'DISTRICT' AND l.parent.id = :provinceId) OR " +
+           "(l.locationType = 'SECTOR' AND l.parent.parent.id = :provinceId) OR " +
+           "(l.locationType = 'CELL' AND l.parent.parent.parent.id = :provinceId) OR " +
+           "(l.locationType = 'VILLAGE' AND l.parent.parent.parent.parent.id = :provinceId)")
     Page<Person> findByProvinceId(@Param("provinceId") Long provinceId, Pageable pageable);
     
-    @Query("SELECT p FROM Person p WHERE p.location.cell.sector.district.province.name = :provinceName")
+    @Query("SELECT DISTINCT p FROM Person p JOIN Location l ON p.location.id = l.id " +
+           "WHERE (l.locationType = 'PROVINCE' AND l.name = :provinceName) OR " +
+           "(l.locationType = 'DISTRICT' AND l.parent.name = :provinceName) OR " +
+           "(l.locationType = 'SECTOR' AND l.parent.parent.name = :provinceName) OR " +
+           "(l.locationType = 'CELL' AND l.parent.parent.parent.name = :provinceName) OR " +
+           "(l.locationType = 'VILLAGE' AND l.parent.parent.parent.parent.name = :provinceName)")
     Page<Person> findByProvinceName(@Param("provinceName") String provinceName, Pageable pageable);
 }

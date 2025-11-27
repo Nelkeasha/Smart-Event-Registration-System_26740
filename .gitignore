@@ -31,3 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Postman Collections & Environments
+*.postman_collection.json
+*.postman_environment.json
+postman/

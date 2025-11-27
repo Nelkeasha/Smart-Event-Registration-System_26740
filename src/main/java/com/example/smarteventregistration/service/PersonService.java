@@ -1,9 +1,8 @@
 package com.example.smarteventregistration.service;
 
+import com.example.smarteventregistration.entity.Location;
 import com.example.smarteventregistration.entity.Person;
-import com.example.smarteventregistration.entity.Village;
 import com.example.smarteventregistration.repository.PersonRepository;
-import com.example.smarteventregistration.repository.VillageRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -47,7 +46,7 @@ public class PersonService {
         return personRepository.findByLastNameContainingIgnoreCase(lastName);
     }
     
-    public List<Person> getPersonsByLocation(Village location) {
+    public List<Person> getPersonsByLocation(Location location) {
         return personRepository.findByLocation(location);
     }
     
@@ -75,7 +74,7 @@ public class PersonService {
         return personRepository.findAll(pageable);
     }
     
-    public Page<Person> getPersonsByLocation(Village location, Pageable pageable) {
+    public Page<Person> getPersonsByLocation(Location location, Pageable pageable) {
         return personRepository.findByLocation(location, pageable);
     }
     
@@ -103,7 +102,7 @@ public class PersonService {
         return personRepository.findAllByOrderByCreatedAtDesc();
     }
     
-    public List<Person> getPersonsByLocationOrderedByFirstName(Village location) {
+    public List<Person> getPersonsByLocationOrderedByFirstName(Location location) {
         return personRepository.findByLocationOrderByFirstNameAsc(location);
     }
     
@@ -149,7 +148,7 @@ public class PersonService {
         return personRepository.existsByNationalId(nationalId);
     }
     
-    public boolean existsByLocation(Village location) {
+    public boolean existsByLocation(Location location) {
         return personRepository.existsByLocation(location);
     }
     
@@ -157,7 +156,7 @@ public class PersonService {
         return personRepository.existsByGender(gender);
     }
     
-    // Location-based queries (Key requirement for midterm)
+    // Location-based queries
     public List<Person> getPersonsByProvinceId(Long provinceId) {
         return personRepository.findByProvinceId(provinceId);
     }

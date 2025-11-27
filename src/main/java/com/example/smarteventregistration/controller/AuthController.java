@@ -49,7 +49,7 @@ public class AuthController {
         return new ResponseEntity<>(Map.of("token", token, "role", role), HttpStatus.OK);
     }
 
-    // Demo endpoint to set a password hash for an existing person (make secure later)
+
     @PostMapping("/set-password")
     public ResponseEntity<Map<String, String>> setPassword(@RequestBody SetPasswordRequest req) {
         Optional<Person> opt = personRepository.findById(req.personId());
@@ -60,7 +60,7 @@ public class AuthController {
         return new ResponseEntity<>(Map.of("status", "ok"), HttpStatus.OK);
     }
 
-    // Add this method to your existing AuthController
+
     @GetMapping("/public-test")
     public String publicTest() {
         return "Auth public endpoint is working! No authentication required.";

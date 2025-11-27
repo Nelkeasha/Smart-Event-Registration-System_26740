@@ -27,6 +27,32 @@ public class RegistrationController {
         this.attendanceRecordMapper = attendanceRecordMapper;
     }
 
+    @PostMapping
+    public ResponseEntity<RegistrationDTO> create(@RequestBody Registration registration) {
+        try {
+            Registration created = registrationService.createRegistration(registration);
+            return new ResponseEntity<>(registrationMapper.toDto(created), HttpStatus.CREATED);
+        } catch (RuntimeException ex) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @GetMapping
+    public ResponseEntity<?> list() {
+        return new ResponseEntity<>(registrationService.getAllRegistrations()
+                .stream()
+                .map(registrationMapper::toDto)
+                .toList(), HttpStatus.OK);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<RegistrationDTO> get(@PathVariable Long id) {
+        return registrationService.getRegistrationById(id)
+                .map(registrationMapper::toDto)
+                .map(dto -> new ResponseEntity<>(dto, HttpStatus.OK))
+                .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
+    }
+
     @PostMapping("/{id}/qr/issue")
     public ResponseEntity<RegistrationDTO> issueQr(@PathVariable Long id) {
         try {

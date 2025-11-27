@@ -39,8 +39,8 @@ public class Person {
     
     @NotNull(message = "Location is required")
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "village_id", nullable = false)
-    private Village location;
+    @JoinColumn(name = "location_id", nullable = false)
+    private Location location;
     
     @Column(name = "date_of_birth")
     private LocalDateTime dateOfBirth;
@@ -61,24 +61,24 @@ public class Person {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
     
-    // One-to-One relationship with Organizer
+
     @OneToOne(mappedBy = "person", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Organizer organizer;
     
-    // One-to-Many relationship with Registrations
+
     @OneToMany(mappedBy = "attendee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Registration> registrations = new ArrayList<>();
     
-    // Many-to-Many relationship with Events (for event organizers)
+
     @ManyToMany(mappedBy = "coOrganizers", fetch = FetchType.LAZY)
     private List<Event> coOrganizedEvents = new ArrayList<>();
     
-    // Constructors
+
     public Person() {
         this.createdAt = LocalDateTime.now();
     }
     
-    public Person(String firstName, String lastName, String email, String phoneNumber, Village location) {
+    public Person(String firstName, String lastName, String email, String phoneNumber, Location location) {
         this();
         this.firstName = firstName;
         this.lastName = lastName;
@@ -128,11 +128,11 @@ public class Person {
         this.phoneNumber = phoneNumber;
     }
     
-    public Village getLocation() {
+    public Location getLocation() {
         return location;
     }
     
-    public void setLocation(Village location) {
+    public void setLocation(Location location) {
         this.location = location;
     }
     
