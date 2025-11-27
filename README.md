@@ -54,9 +54,9 @@ Business Entities
 
 ## Entity Relationship Diagram
 
-The project's ERD is included below. Ensure the ER diagram image is present at `image/er_diagram.png`.
+The project's ERD is included below.
 
-![Entity Relationship Diagram](image/smarteventregistration.png)
+![Entity Relationship Diagram](image/er_diagram.png)
 
 ## Build & Run
 
