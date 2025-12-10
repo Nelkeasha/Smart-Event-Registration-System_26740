@@ -209,7 +209,15 @@ spring.jpa.show-sql=true
 mvn spring-boot:run
 ```
 
-### **2. Test Location-Based Queries**
+### **2. Start the Frontend**
+```bash
+cd frontend
+npm install
+npm run dev
+```
+The frontend will be available at `http://localhost:5173`.
+
+### **3. Test Location-Based Queries**
 ```bash
 # Get persons by province
 curl http://localhost:8080/api/persons/location/province/name/Kigali

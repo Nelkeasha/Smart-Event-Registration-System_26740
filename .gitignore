@@ -36,3 +36,4 @@ build/
 *.postman_collection.json
 *.postman_environment.json
 postman/
+figma/
