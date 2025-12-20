@@ -1,5 +1,6 @@
 package com.example.smarteventregistration.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -13,6 +14,7 @@ import java.time.LocalDateTime;
 }, indexes = {
         @Index(name = "idx_registration_qr_hash", columnList = "qr_code_hash")
 })
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Registration {
     
     @Id

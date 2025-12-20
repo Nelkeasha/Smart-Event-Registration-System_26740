@@ -1,6 +1,7 @@
 package com.example.smarteventregistration.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -12,6 +13,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "persons")
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Person {
 
     @Id
@@ -79,7 +81,7 @@ public class Person {
 
     @Column(name = "role", nullable = false, columnDefinition = "varchar(255) default 'USER'")
     @Enumerated(EnumType.STRING)
-    private Role role = Role.USER;
+    private Role role = Role.ATTENDEE;
 
     @Column(name = "two_factor_enabled")
     private boolean twoFactorEnabled = false;
@@ -321,7 +323,7 @@ public class Person {
     }
 
     public enum Role {
-        ADMIN, USER, ORGANIZER
+        ATTENDEE, EVENT_ORGANIZER, ORG_ADMIN, SYSTEM_ADMIN, SCANNER_OPERATOR
     }
 
     public enum AuthProvider {

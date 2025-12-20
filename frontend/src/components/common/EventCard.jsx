@@ -1,16 +1,57 @@
 import { Link } from 'react-router-dom';
 import { Card, CardContent } from '../ui/card';
 import { Badge } from '../ui/badge';
-import { MapPin } from 'lucide-react';
+import { Button } from '../ui/button';
+import { MapPin, Heart } from 'lucide-react';
 import { formatDate, getCapacityStatus, getAvailableSpots } from '../../lib/utils';
 import { useState } from 'react';
+import { useAuth } from '../../hooks/useAuth';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import eventFavoriteService from '../../services/eventFavoriteService';
+import { useToast } from '../../hooks/useToast';
 
 export function EventCard({ event }) {
     const [imgError, setImgError] = useState(false);
+    const { user, isAuthenticated } = useAuth();
+    const toast = useToast();
+    const queryClient = useQueryClient();
 
     const registrationCount = event.currentRegistrations || 0;
     const availableSpots = getAvailableSpots(registrationCount, event.maxCapacity);
     const capacityStatus = getCapacityStatus(registrationCount, event.maxCapacity);
+
+    // Check if event is favorited
+    const { data: favoriteStatus = { favorited: false } } = useQuery({
+        queryKey: ['favorite-status', event.id],
+        queryFn: () => eventFavoriteService.getFavoriteStatus(event.id),
+        enabled: isAuthenticated && !!user,
+        retry: false
+    });
+
+    const favoriteMutation = useMutation({
+        mutationFn: (isFavorited) => 
+            isFavorited 
+                ? eventFavoriteService.removeFavorite(event.id)
+                : eventFavoriteService.addFavorite(event.id),
+        onSuccess: (_, isFavorited) => {
+            queryClient.invalidateQueries(['favorite-status', event.id]);
+            queryClient.invalidateQueries(['favorite-count', event.id]);
+            toast.success(isFavorited ? 'Removed from favorites' : 'Added to favorites');
+        },
+        onError: () => {
+            toast.error('Failed to update favorite');
+        }
+    });
+
+    const handleFavoriteClick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!isAuthenticated) {
+            toast.error('Please login to favorite events');
+            return;
+        }
+        favoriteMutation.mutate(favoriteStatus.favorited);
+    };
 
     // Fallback image if event has no image or error loading
     const imageUrl = !imgError && event.imageUrl ? event.imageUrl : "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1770&q=80";
@@ -26,7 +67,7 @@ export function EventCard({ event }) {
                         onError={() => setImgError(true)}
                     />
                     {/* Status Badge */}
-                    <div className="absolute top-3 right-3">
+                    <div className="absolute top-3 right-3 flex gap-2">
                         <Badge
                             variant={event.status === 'ACTIVE' ? 'default' : 'secondary'}
                             className="backdrop-blur-sm shadow-sm"
@@ -34,6 +75,23 @@ export function EventCard({ event }) {
                             {event.status}
                         </Badge>
                     </div>
+                    {/* Favorite Button */}
+                    {isAuthenticated && (
+                        <div className="absolute top-3 left-3">
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className={`h-9 w-9 rounded-full backdrop-blur-sm ${
+                                    favoriteStatus.favorited 
+                                        ? 'bg-red-500/90 text-white hover:bg-red-600/90' 
+                                        : 'bg-white/80 text-gray-700 hover:bg-white/90'
+                                }`}
+                                onClick={handleFavoriteClick}
+                            >
+                                <Heart className={`h-4 w-4 ${favoriteStatus.favorited ? 'fill-current' : ''}`} />
+                            </Button>
+                        </div>
+                    )}
                 </div>
                 <CardContent className="p-5 space-y-3 flex flex-col flex-grow">
                     <div className="space-y-1">
@@ -64,9 +122,13 @@ export function EventCard({ event }) {
                         )}
                     </div>
 
-                    {/* Price or Type (Free for now as per MVP) */}
+                    {/* Price or Type */}
                     <div className="pt-2 border-t mt-auto">
-                        <p className="text-sm font-medium">Free Registration</p>
+                        <p className="text-sm font-medium">
+                            {event.price && event.price > 0
+                                ? `RWF ${event.price.toLocaleString()}`
+                                : 'Free Registration'}
+                        </p>
                     </div>
                 </CardContent>
             </Card>

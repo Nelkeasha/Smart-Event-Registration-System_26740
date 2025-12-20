@@ -1,39 +1,101 @@
-HELP.md
+# Documentation files (keep only root README.md)
+*.md
+!README.md
+
+# Figma design files
+figma/
+
+# Build outputs
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
 
-### STS ###
+# IDE files
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
 .apt_generated
 .classpath
 .factorypath
 .project
-.settings
+.settings/
 .springBeans
 .sts4-cache
 
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
-
-### NetBeans ###
+# NetBeans
 /nbproject/private/
 /nbbuild/
 /dist/
 /nbdist/
 /.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
 
-### VS Code ###
-.vscode/
-
-# Postman Collections & Environments
+# Postman Collections & Environments (private)
 *.postman_collection.json
 *.postman_environment.json
 postman/
-figma/
+
+# Environment and config files (may contain secrets)
+.env
+.env.local
+.env.*.local
+application-local.properties
+application-dev.properties
+*.secret
+*.key
+*.pem
+
+# Logs
+*.log
+logs/
+*.log.*
+
+# Uploads and user-generated content
+uploads/
+image/event-photos/
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.pdf
+!image/er_diagram.png
+!image/smarteventregistration.png
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.cache/
+
+# Node modules (frontend)
+frontend/node_modules/
+frontend/.vite/
+frontend/dist/
+frontend/build/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Backup files
+*.bak
+*.backup
+*~

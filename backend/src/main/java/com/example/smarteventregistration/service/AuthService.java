@@ -11,6 +11,7 @@ import com.example.smarteventregistration.security.JwtUtil;
 import com.warrenstrange.googleauth.GoogleAuthenticator;
 import com.warrenstrange.googleauth.GoogleAuthenticatorKey;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,6 +42,9 @@ public class AuthService {
     @Autowired
     private EmailService emailService;
 
+    @Value("${frontend.url:http://localhost:5173}")
+    private String frontendUrl;
+
     private final GoogleAuthenticator gAuth = new GoogleAuthenticator();
 
     public AuthResponse register(RegisterRequest request) {
@@ -56,7 +60,7 @@ public class AuthService {
         person.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         person.setGender(request.getGender());
         person.setNationalId(request.getNationalId());
-        person.setRole(Person.Role.USER); // Default role
+        person.setRole(Person.Role.ATTENDEE); // Default role
 
         if (request.getLocationId() != null) {
             Location location = locationRepository.findById(request.getLocationId())
@@ -64,7 +68,7 @@ public class AuthService {
             person.setLocation(location);
         }
 
-        person.setEnabled(false); // Enable after email verification
+        person.setEnabled(true); // Auto-enable for Dev testing
         personRepository.save(person);
 
         // Generate token and send email
@@ -166,7 +170,7 @@ public class AuthService {
         personRepository.save(person);
 
         // Send email (Log-only)
-        String resetUrl = "http://localhost:5174/reset-password?token=" + token;
+        String resetUrl = frontendUrl + "/reset-password?token=" + token;
         String subject = "Reset Your Password";
         String text = "You requested to reset your password.\n" +
                 "Click the link below to verify your identity:\n\n" +
@@ -192,7 +196,8 @@ public class AuthService {
     }
 
     public Person getCurrentUser(String email) {
-        return personRepository.findByEmail(email)
+        // Use JOIN FETCH to eagerly load organizer to avoid LazyInitializationException
+        return personRepository.findByEmailWithOrganizer(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
     }
 }

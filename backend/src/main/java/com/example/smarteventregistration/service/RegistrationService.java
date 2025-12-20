@@ -90,6 +90,14 @@ public class RegistrationService {
         return registrationRepository.findByAttendeeId(attendeeId);
     }
 
+    public boolean isUserRegisteredForEvent(Long eventId, Long attendeeId) {
+        Event event = eventRepository.findById(eventId)
+                .orElseThrow(() -> new RuntimeException("Event not found"));
+        Person attendee = personRepository.findById(attendeeId)
+                .orElseThrow(() -> new RuntimeException("Attendee not found"));
+        return registrationRepository.existsByEventAndAttendee(event, attendee);
+    }
+
     public List<Registration> getRegistrationsByAttendeeName(String attendeeName) {
         return registrationRepository.findByAttendeeNameContainingIgnoreCase(attendeeName);
     }
@@ -342,11 +350,23 @@ public class RegistrationService {
             String scannerLocation, Long checkedInByPersonId) {
         Registration registration = registrationRepository.findById(registrationId)
                 .orElseThrow(() -> new RuntimeException("Registration not found"));
-        Event event = registration.getEvent();
-        if (attendanceRecordRepository.existsByRegistration(registration)) {
-            // Already checked-in; mark duplicate record state if needed
-            throw new RuntimeException("Registration already checked in");
+        
+        // Prevent duplicate check-in: Check if already checked in
+        if (registration.isCheckedIn() || registration.getStatus() == Registration.RegistrationStatus.CHECKED_IN) {
+            throw new RuntimeException("This QR code has already been used. Attendee is already checked in.");
         }
+        
+        // Also check if attendance record already exists (additional safety check)
+        if (attendanceRecordRepository.existsByRegistration(registration)) {
+            throw new RuntimeException("This QR code has already been used. Attendance record already exists.");
+        }
+        
+        // Prevent check-in if registration is cancelled
+        if (registration.isCancelled() || registration.getStatus() == Registration.RegistrationStatus.CANCELLED) {
+            throw new RuntimeException("Cannot check in: Registration has been cancelled.");
+        }
+        
+        Event event = registration.getEvent();
         AttendanceRecord record = new AttendanceRecord(registration, event, scannerId, scannerLocation);
         record.setMethod(method);
         if (checkedInByPersonId != null) {
@@ -386,6 +406,13 @@ public class RegistrationService {
     // Validation by QR hash
     public Registration validateByQrHash(String hash) {
         return registrationRepository.findByQrCodeHash(hash)
+                .orElseThrow(() -> new RuntimeException("QR not recognized"));
+    }
+
+    // Validation by QR payload (REG: format)
+    public Registration validateByQrPayload(String payload) {
+        // Find registration by matching the qrCodeData (payload)
+        return registrationRepository.findByQrCodeData(payload)
                 .orElseThrow(() -> new RuntimeException("QR not recognized"));
     }
 

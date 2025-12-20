@@ -98,5 +98,9 @@ public interface LocationRepository extends JpaRepository<Location, Long> {
     
     @Query("SELECT COUNT(l) FROM Location l WHERE l.locationType = 'VILLAGE' AND l.parent.id = :cellId")
     long countVillagesByCellId(@Param("cellId") Long cellId);
+    
+    // Find max code for counter initialization
+    @Query("SELECT MAX(l.code) FROM Location l WHERE l.code LIKE 'RW%'")
+    String findMaxCode();
 }
 

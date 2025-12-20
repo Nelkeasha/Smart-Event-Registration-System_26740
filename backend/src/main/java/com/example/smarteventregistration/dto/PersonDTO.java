@@ -2,6 +2,7 @@ package com.example.smarteventregistration.dto;
 
 import com.example.smarteventregistration.entity.Location;
 import com.example.smarteventregistration.entity.Person;
+import com.example.smarteventregistration.entity.Organizer;
 
 import java.time.LocalDateTime;
 
@@ -18,6 +19,7 @@ public class PersonDTO {
     public String role;
     public boolean twoFactorEnabled;
     public LocalDateTime createdAt;
+    public OrganizerDTO organizer; // Include organizer info if available
 
     public static PersonDTO fromEntity(Person p) {
         if (p == null)
@@ -32,8 +34,36 @@ public class PersonDTO {
         dto.role = p.getRole() != null ? p.getRole().name() : "USER";
         dto.twoFactorEnabled = p.isTwoFactorEnabled();
         dto.nationalId = p.getNationalId();
-        dto.villageId = p.getLocation() != null ? p.getLocation().getId() : null;
-        dto.villageName = p.getLocation() != null ? p.getLocation().getName() : null;
+        
+        // Safely handle lazy-loaded location
+        try {
+            Location location = p.getLocation();
+            if (location != null) {
+                dto.villageId = location.getId();
+                dto.villageName = location.getName();
+            } else {
+                dto.villageId = null;
+                dto.villageName = null;
+            }
+        } catch (Exception e) {
+            // If location is a proxy and session is closed, set to null
+            dto.villageId = null;
+            dto.villageName = null;
+        }
+        
+        // Safely handle lazy-loaded organizer (avoid circular reference)
+        try {
+            Organizer organizer = p.getOrganizer();
+            if (organizer != null) {
+                dto.organizer = OrganizerDTO.fromEntity(organizer);
+            } else {
+                dto.organizer = null;
+            }
+        } catch (Exception e) {
+            // If organizer is a proxy and session is closed, set to null
+            dto.organizer = null;
+        }
+        
         dto.createdAt = p.getCreatedAt();
         return dto;
     }

@@ -3,6 +3,7 @@ package com.example.smarteventregistration.service;
 import com.example.smarteventregistration.entity.Organizer;
 import com.example.smarteventregistration.entity.Person;
 import com.example.smarteventregistration.repository.OrganizerRepository;
+import com.example.smarteventregistration.repository.PersonRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -21,9 +22,36 @@ public class OrganizerService {
     @Autowired
     private OrganizerRepository organizerRepository;
 
+    @Autowired
+    private PersonRepository personRepository;
+
     // Create
     public Organizer createOrganizer(Organizer organizer) {
         return organizerRepository.save(organizer);
+    }
+
+    // Create organizer for current user (self-registration) - returns existing if found
+    public Organizer createOrganizerForCurrentUser(String email, Organizer organizerData) {
+        // Check if organizer already exists for this person
+        Person person = personRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        // If organizer already exists, return it instead of throwing an error
+        List<Organizer> existingOrganizers = organizerRepository.findByPersonId(person.getId());
+        if (!existingOrganizers.isEmpty()) {
+            return existingOrganizers.get(0); // Return the first (should be only one due to unique constraint)
+        }
+
+        // Set the person and default role if not provided
+        organizerData.setPerson(person);
+        if (organizerData.getRole() == null) {
+            organizerData.setRole(Organizer.OrganizerRole.ORGANIZER);
+        }
+        if (organizerData.getOrganizationName() == null || organizerData.getOrganizationName().trim().isEmpty()) {
+            organizerData.setOrganizationName(person.getFullName() + "'s Events");
+        }
+
+        return organizerRepository.save(organizerData);
     }
 
     // Read
@@ -102,7 +130,7 @@ public class OrganizerService {
     // Update
     public Organizer updateOrganizer(Long id, Organizer organizerDetails) {
         Organizer organizer = organizerRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Organizer not found with id: " + id));
+                .orElseThrow(() -> new com.example.smarteventregistration.exception.ResourceNotFoundException("Organizer", id));
 
         organizer.setOrganizationName(organizerDetails.getOrganizationName());
         organizer.setDescription(organizerDetails.getDescription());

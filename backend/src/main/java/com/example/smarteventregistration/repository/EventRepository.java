@@ -123,7 +123,10 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     @Query("SELECT e FROM Event e WHERE e.startDateTime BETWEEN :startDate AND :endDate AND e.status = 'ACTIVE'")
     List<Event> findActiveEventsInDateRange(@Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
     
-    @Query("SELECT e FROM Event e WHERE e.title LIKE %:keyword% OR e.description LIKE %:keyword% OR e.location LIKE %:keyword%")
+    @Query("SELECT e FROM Event e WHERE " +
+           "(LOWER(e.title) LIKE LOWER(CONCAT('%', :keyword, '%'))) OR " +
+           "(LOWER(e.description) LIKE LOWER(CONCAT('%', :keyword, '%'))) OR " +
+           "(LOWER(e.location) LIKE LOWER(CONCAT('%', :keyword, '%')))")
     List<Event> findByKeywordInTitleOrDescriptionOrLocation(@Param("keyword") String keyword);
     
     // Pagination for location-based queries
@@ -191,4 +194,17 @@ public interface EventRepository extends JpaRepository<Event, Long> {
              OR (loc.locationType = 'VILLAGE' AND parent4.name = :provinceName)
             """)
     long countByProvinceName(@Param("provinceName") String provinceName);
+
+    @Query("SELECT e FROM Event e WHERE e.status = :status AND e.startDateTime > :currentTime")
+    List<Event> findByStatusAndStartDateTimeAfter(
+        @Param("status") Event.EventStatus status, 
+        @Param("currentTime") LocalDateTime currentTime
+    );
+    
+    @Query("SELECT e FROM Event e WHERE e.status = :status AND e.startDateTime BETWEEN :startDate AND :endDate")
+    List<Event> findByStatusAndStartDateTimeBetween(
+        @Param("status") Event.EventStatus status, 
+        @Param("startDate") LocalDateTime startDate, 
+        @Param("endDate") LocalDateTime endDate
+    );
 }

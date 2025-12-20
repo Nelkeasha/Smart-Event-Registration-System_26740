@@ -2,6 +2,7 @@ package com.example.smarteventregistration.service;
 
 import com.example.smarteventregistration.entity.Event;
 import com.example.smarteventregistration.entity.Organizer;
+import com.example.smarteventregistration.exception.ResourceNotFoundException;
 import com.example.smarteventregistration.repository.EventRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -137,7 +138,7 @@ public class EventService {
     @SuppressWarnings("null")
     public Event updateEvent(Long id, Event eventDetails) {
         Event event = eventRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Event not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Event", id));
 
         event.setTitle(eventDetails.getTitle());
         event.setDescription(eventDetails.getDescription());
@@ -157,7 +158,7 @@ public class EventService {
     @SuppressWarnings("null")
     public void deleteEvent(Long id) {
         if (!eventRepository.existsById(id)) {
-            throw new RuntimeException("Event not found with id: " + id);
+            throw new ResourceNotFoundException("Event", id);
         }
         eventRepository.deleteById(id);
     }

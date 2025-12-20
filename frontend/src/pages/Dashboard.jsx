@@ -2,9 +2,8 @@ import { Users, Calendar, CheckCircle, AlertCircle, TrendingUp } from 'lucide-re
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
-import { cn } from '../lib/utils';
 
 const Dashboard = () => {
     const { token } = useAuth();

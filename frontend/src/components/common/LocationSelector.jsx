@@ -8,14 +8,9 @@ import {
     SelectTrigger,
     SelectValue,
 } from '../ui/select';
-import { useAuth } from '../../context/AuthContext';
 
 export function LocationSelector({ onLocationSelect, className }) {
-    const { token } = useAuth(); // Need token if API is protected? Usually GET locations is public or needs auth? 
-    // Assuming locations are public or we handle it. If protected, use config.
-    // Actually LocationController had @CrossOrigin("*") but not explicitly Public path in SecurityConfig? 
-    // Safest to send token if we have it, or just plain axios if not.
-    // Signup page user is NOT logged in. So API must be public.
+    // Locations API is public (used during signup when user is not logged in)
 
     // State for lists
     const [provinces, setProvinces] = useState([]);
@@ -53,8 +48,9 @@ export function LocationSelector({ onLocationSelect, className }) {
     // Load Districts when Province changes
     useEffect(() => {
         if (!selectedProvince) {
-            setDistricts([]);
-            return;
+            // Clear districts when province is cleared - use setTimeout to avoid synchronous setState
+            const timer = setTimeout(() => setDistricts([]), 0);
+            return () => clearTimeout(timer);
         }
         const fetchDistricts = async () => {
             try {
@@ -76,8 +72,9 @@ export function LocationSelector({ onLocationSelect, className }) {
     // Load Sectors when District changes
     useEffect(() => {
         if (!selectedDistrict) {
-            setSectors([]);
-            return;
+            // Clear sectors when district is cleared
+            const timer = setTimeout(() => setSectors([]), 0);
+            return () => clearTimeout(timer);
         }
         const fetchSectors = async () => {
             try {
@@ -99,8 +96,9 @@ export function LocationSelector({ onLocationSelect, className }) {
     // Load Cells when Sector changes
     useEffect(() => {
         if (!selectedSector) {
-            setCells([]);
-            return;
+            // Clear cells when sector is cleared
+            const timer = setTimeout(() => setCells([]), 0);
+            return () => clearTimeout(timer);
         }
         const fetchCells = async () => {
             try {
@@ -122,8 +120,9 @@ export function LocationSelector({ onLocationSelect, className }) {
     // Load Villages when Cell changes
     useEffect(() => {
         if (!selectedCell) {
-            setVillages([]);
-            return;
+            // Clear villages when cell is cleared
+            const timer = setTimeout(() => setVillages([]), 0);
+            return () => clearTimeout(timer);
         }
         const fetchVillages = async () => {
             try {

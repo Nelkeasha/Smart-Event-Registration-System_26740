@@ -1,7 +1,6 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
-import axios from 'axios';
-import { useAuth } from '../context/AuthContext';
+import personService from '../services/personService';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import {
@@ -23,24 +22,36 @@ import { Badge } from '../components/ui/badge';
 import { Search, Plus } from 'lucide-react';
 
 const PersonList = () => {
-    const { token } = useAuth();
     const [page, setPage] = useState(0);
     const [pageSize] = useState(10);
     const [search, setSearch] = useState('');
 
-    const fetchPersons = async ({ pageIndex, pageSize }) => {
-        const response = await axios.get(`/api/persons/paged`, {
-            params: { page: pageIndex, size: pageSize },
-            headers: { Authorization: `Bearer ${token}` }
-        });
-        return response.data;
-    };
-
     const { data, isLoading, isError, error } = useQuery({
         queryKey: ['persons', page, pageSize],
-        queryFn: () => fetchPersons({ pageIndex: page, pageSize }),
+        queryFn: () => personService.getPersonsPaged(page, pageSize),
         placeholderData: keepPreviousData,
     });
+
+    // Client-side search filtering
+    const filteredData = useMemo(() => {
+        if (!data?.content || !search) return data;
+        
+        const query = search.toLowerCase();
+        return {
+            ...data,
+            content: data.content.filter((person) => {
+                const firstName = person.firstName?.toLowerCase() || '';
+                const lastName = person.lastName?.toLowerCase() || '';
+                const email = person.email?.toLowerCase() || '';
+                const phone = person.phoneNumber?.toLowerCase() || '';
+                
+                return firstName.includes(query) ||
+                       lastName.includes(query) ||
+                       email.includes(query) ||
+                       phone.includes(query);
+            })
+        };
+    }, [data, search]);
 
     if (isError) {
         return <div className="text-destructive">Error loading data: {error.message}</div>;
@@ -99,8 +110,8 @@ const PersonList = () => {
                                             Loading...
                                         </TableCell>
                                     </TableRow>
-                                ) : data?.content?.length ? (
-                                    data.content.map((row) => (
+                                ) : filteredData?.content?.length ? (
+                                    filteredData.content.map((row) => (
                                         <TableRow key={row.id}>
                                             <TableCell className="font-medium">{row.id}</TableCell>
                                             <TableCell>{row.firstName}</TableCell>
@@ -108,8 +119,12 @@ const PersonList = () => {
                                             <TableCell>{row.email}</TableCell>
                                             <TableCell>{row.phoneNumber}</TableCell>
                                             <TableCell>
-                                                <Badge variant={row.role === 'ADMIN' ? 'default' : 'secondary'}>
-                                                    {row.role}
+                                                <Badge variant={
+                                                    ['SYSTEM_ADMIN', 'ORG_ADMIN', 'EVENT_ORGANIZER'].includes(row.role)
+                                                        ? 'default'
+                                                        : 'secondary'
+                                                }>
+                                                    {row.role.replace('_', ' ')}
                                                 </Badge>
                                             </TableCell>
                                             <TableCell>{row.location ? row.location.name : 'N/A'}</TableCell>
@@ -142,7 +157,7 @@ const PersonList = () => {
                     variant="outline"
                     size="sm"
                     onClick={() => setPage(p => p + 1)}
-                    disabled={data?.last || isLoading}
+                    disabled={filteredData?.last || isLoading}
                 >
                     Next
                 </Button>

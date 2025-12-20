@@ -29,6 +29,9 @@ public interface PersonRepository extends JpaRepository<Person, Long> {
 
        Optional<Person> findByEmail(String email);
 
+       @Query("SELECT p FROM Person p LEFT JOIN FETCH p.organizer WHERE p.email = :email")
+       Optional<Person> findByEmailWithOrganizer(@Param("email") String email);
+
        List<Person> findByPhoneNumber(String phoneNumber);
 
        List<Person> findByLocation(Location location);

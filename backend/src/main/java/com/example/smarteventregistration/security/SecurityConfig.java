@@ -1,6 +1,5 @@
 package com.example.smarteventregistration.security;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -27,15 +26,28 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/me").authenticated() // Secure profile endpoint
+                        // Public endpoints - MUST come before authenticated endpoints
                         .requestMatchers("/api/auth/**", "/api/locations/**").permitAll()
+                        .requestMatchers("/api/search/**").permitAll()
+                        .requestMatchers("/api/events/recommendations/trending", "/api/events/recommendations/this-week").permitAll()
+                        .requestMatchers("/api/events/search/available").permitAll()
+                        .requestMatchers("/api/events/{id}").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/registrations/validate/hash/**").permitAll()
                         .requestMatchers("/api/registrations/*/qr.png").permitAll()
+                        .requestMatchers("/api/upload/files/**").permitAll()
+                        // Authenticated endpoints (role-based access controlled by @PreAuthorize)
+                        .requestMatchers("/api/auth/me").authenticated()
+                        .requestMatchers("/api/events/**").authenticated()
+                        .requestMatchers("/api/persons/**").authenticated()
+                        .requestMatchers("/api/organizers/**").authenticated()
+                        .requestMatchers("/api/registrations/**").authenticated()
                         .anyRequest().authenticated())
                 .oauth2Login(oauth2 -> oauth2
                         .userInfoEndpoint(userInfo -> userInfo.userService(customOAuth2UserService))
                         .successHandler(oAuth2AuthenticationSuccessHandler))
+                .addFilterBefore(frontendUrlCookieFilter,
+                        org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestRedirectFilter.class)
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
@@ -45,6 +57,9 @@ public class SecurityConfig {
 
     @org.springframework.beans.factory.annotation.Autowired
     private com.example.smarteventregistration.security.oauth2.OAuth2AuthenticationSuccessHandler oAuth2AuthenticationSuccessHandler;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.example.smarteventregistration.security.oauth2.FrontendUrlCookieFilter frontendUrlCookieFilter;
 
     @Bean
     public org.springframework.web.cors.CorsConfigurationSource corsConfigurationSource() {

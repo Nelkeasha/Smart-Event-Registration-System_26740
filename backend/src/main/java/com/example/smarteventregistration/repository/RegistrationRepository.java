@@ -33,6 +33,7 @@ public interface RegistrationRepository extends JpaRepository<Registration, Long
     List<Registration> findByCreatedAtBetween(LocalDateTime startDate, LocalDateTime endDate);
     Optional<Registration> findByUniqueRegistrationToken(String token);
     Optional<Registration> findByQrCodeHash(String qrCodeHash);
+    Optional<Registration> findByQrCodeData(String qrCodeData);
     
 
     boolean existsByEventAndAttendeeEmail(Event event, String attendeeEmail);

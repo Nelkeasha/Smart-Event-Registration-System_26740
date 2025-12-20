@@ -45,7 +45,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
             person.setLastName(lastName != null ? lastName : "User");
             person.setProvider(Person.AuthProvider.GOOGLE);
             person.setEnabled(true); // Google verified
-            person.setRole(Person.Role.USER);
+            person.setRole(Person.Role.ATTENDEE);
             person.setCreatedAt(LocalDateTime.now());
             // Need a dummy password or handle passwordless
             person.setPasswordHash("");

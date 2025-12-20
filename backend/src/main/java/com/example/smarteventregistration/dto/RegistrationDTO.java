@@ -17,9 +17,12 @@ public class RegistrationDTO {
     public LocalDateTime qrIssuedAt;
     public LocalDateTime qrRevokedAt;
     public String uniqueRegistrationToken;
+    public EventDTO event;
+    public AttendanceRecordDTO attendanceRecord;
 
     public static RegistrationDTO fromEntity(Registration r) {
-        if (r == null) return null;
+        if (r == null)
+            return null;
         RegistrationDTO dto = new RegistrationDTO();
         dto.id = r.getId();
         dto.eventId = r.getEvent() != null ? r.getEvent().getId() : null;
@@ -33,8 +36,9 @@ public class RegistrationDTO {
         dto.qrIssuedAt = r.getQrIssuedAt();
         dto.qrRevokedAt = r.getQrRevokedAt();
         dto.uniqueRegistrationToken = r.getUniqueRegistrationToken();
+        dto.event = EventDTO.fromEntity(r.getEvent());
+        dto.attendanceRecord = r.getAttendanceRecord() != null ? 
+            AttendanceRecordDTO.fromEntity(r.getAttendanceRecord()) : null;
         return dto;
     }
 }
-
-

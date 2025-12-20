@@ -12,6 +12,7 @@ import com.example.smarteventregistration.service.EventService;
 import com.example.smarteventregistration.service.OrganizerService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -42,12 +43,21 @@ public class OrganizerController {
     }
 
     @PostMapping
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ORG_ADMIN', 'SYSTEM_ADMIN')")
     public ResponseEntity<OrganizerDTO> create(@RequestBody Organizer organizer) {
         Organizer created = organizerService.createOrganizer(organizer);
         return new ResponseEntity<>(organizerMapper.toDto(created), HttpStatus.CREATED);
     }
 
+    @PostMapping("/self-register")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('EVENT_ORGANIZER', 'ORG_ADMIN', 'SYSTEM_ADMIN')")
+    public ResponseEntity<OrganizerDTO> selfRegister(Authentication authentication, @RequestBody Organizer organizer) {
+        Organizer created = organizerService.createOrganizerForCurrentUser(authentication.getName(), organizer);
+        return new ResponseEntity<>(organizerMapper.toDto(created), HttpStatus.CREATED);
+    }
+
     @GetMapping
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ORG_ADMIN', 'SYSTEM_ADMIN')")
     public ResponseEntity<List<OrganizerDTO>> list() {
         List<OrganizerDTO> dtos = organizerService.getAllOrganizers().stream()
                 .map(organizerMapper::toDto)
@@ -56,13 +66,26 @@ public class OrganizerController {
     }
 
     @GetMapping("/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('EVENT_ORGANIZER', 'ORG_ADMIN', 'SYSTEM_ADMIN')")
     public ResponseEntity<OrganizerDTO> get(@PathVariable Long id) {
         Optional<Organizer> o = organizerService.getOrganizerById(id);
         return o.map(value -> new ResponseEntity<>(organizerMapper.toDto(value), HttpStatus.OK))
                 .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
 
+    @PutMapping("/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ORG_ADMIN', 'SYSTEM_ADMIN')")
+    public ResponseEntity<OrganizerDTO> update(@PathVariable Long id, @RequestBody Organizer organizerDetails) {
+        try {
+            Organizer updated = organizerService.updateOrganizer(id, organizerDetails);
+            return new ResponseEntity<>(organizerMapper.toDto(updated), HttpStatus.OK);
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
+
     @GetMapping("/{id}/dashboard/summary")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('EVENT_ORGANIZER', 'ORG_ADMIN', 'SYSTEM_ADMIN')")
     public ResponseEntity<OrganizerSummaryDTO> summary(@PathVariable Long id) {
         Optional<Organizer> opt = organizerService.getOrganizerById(id);
         if (opt.isEmpty()) return new ResponseEntity<>(HttpStatus.NOT_FOUND);
@@ -82,6 +105,7 @@ public class OrganizerController {
     }
 
     @GetMapping("/{id}/dashboard/events")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('EVENT_ORGANIZER', 'ORG_ADMIN', 'SYSTEM_ADMIN')")
     public ResponseEntity<List<EventDashboardDTO>> eventsDashboard(@PathVariable Long id) {
         Optional<Organizer> opt = organizerService.getOrganizerById(id);
         if (opt.isEmpty()) return new ResponseEntity<>(HttpStatus.NOT_FOUND);

@@ -19,6 +19,9 @@ public class EmailService {
     @Value("${spring.mail.username:dummy@example.com}")
     private String fromEmail;
 
+    @Value("${frontend.url:http://localhost:5173}")
+    private String frontendUrl;
+
     public void sendEmail(String to, String subject, String text) {
         // Log-only mode (Simulated Email)
         logger.info("================ EMAIL SIMULATION ================");
@@ -46,7 +49,7 @@ public class EmailService {
 
     public void sendVerificationEmail(String to, String token) {
         String subject = "Verify your EventEase Account";
-        String verificationUrl = "http://localhost:5174/verify-email?token=" + token;
+        String verificationUrl = frontendUrl + "/verify-email?token=" + token;
         String text = "Thank you for registering on EventEase.\n" +
                 "Please click the link below to verify your email address:\n\n" +
                 verificationUrl + "\n\n" +

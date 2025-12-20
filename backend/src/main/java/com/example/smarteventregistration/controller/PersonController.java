@@ -22,6 +22,7 @@ public class PersonController {
 
     // Basic CRUD operations
     @PostMapping
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ORG_ADMIN', 'SYSTEM_ADMIN')")
     public ResponseEntity<PersonDTO> createPerson(@RequestBody Person person) {
         try {
             Person createdPerson = personService.createPerson(person);
@@ -32,6 +33,7 @@ public class PersonController {
     }
 
     @GetMapping
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('EVENT_ORGANIZER', 'ORG_ADMIN', 'SYSTEM_ADMIN')")
     public ResponseEntity<List<PersonDTO>> getAllPersons() {
         try {
             List<Person> persons = personService.getAllPersons();
@@ -42,6 +44,7 @@ public class PersonController {
     }
 
     @GetMapping("/paged")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('EVENT_ORGANIZER', 'ORG_ADMIN', 'SYSTEM_ADMIN')")
     public ResponseEntity<Page<PersonDTO>> getAllPersons(Pageable pageable) {
         try {
             Page<PersonDTO> persons = personService.getAllPersons(pageable).map(PersonDTO::fromEntity);
@@ -63,6 +66,7 @@ public class PersonController {
     }
 
     @GetMapping("/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('EVENT_ORGANIZER', 'ORG_ADMIN', 'SYSTEM_ADMIN') or (authentication.name == @personService.getPersonById(#id).orElse(null)?.email)")
     public ResponseEntity<PersonDTO> getPersonById(@PathVariable Long id) {
         Optional<Person> person = personService.getPersonById(id);
         return person.map(value -> new ResponseEntity<>(PersonDTO.fromEntity(value), HttpStatus.OK))
@@ -77,6 +81,7 @@ public class PersonController {
     }
 
     @PutMapping("/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ORG_ADMIN', 'SYSTEM_ADMIN') or (authentication.name == @personService.getPersonById(#id).orElse(null)?.email)")
     public ResponseEntity<PersonDTO> updatePerson(@PathVariable Long id, @RequestBody Person personDetails) {
         try {
             Person updatedPerson = personService.updatePerson(id, personDetails);
@@ -89,6 +94,7 @@ public class PersonController {
     }
 
     @DeleteMapping("/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<HttpStatus> deletePerson(@PathVariable Long id) {
         try {
             personService.deletePerson(id);
@@ -283,7 +289,19 @@ public class PersonController {
     }
 
     // Count operations
+    @GetMapping("/count")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ORG_ADMIN', 'SYSTEM_ADMIN')")
+    public ResponseEntity<Long> countAllPersons() {
+        try {
+            long count = personService.countAllPersons();
+            return new ResponseEntity<>(count, HttpStatus.OK);
+        } catch (Exception e) {
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
     @GetMapping("/count/province/id/{provinceId}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('EVENT_ORGANIZER', 'ORG_ADMIN', 'SYSTEM_ADMIN')")
     public ResponseEntity<Long> countPersonsByProvinceId(@PathVariable Long provinceId) {
         try {
             long count = personService.countPersonsByProvinceId(provinceId);
@@ -294,6 +312,7 @@ public class PersonController {
     }
 
     @GetMapping("/count/province/name/{provinceName}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('EVENT_ORGANIZER', 'ORG_ADMIN', 'SYSTEM_ADMIN')")
     public ResponseEntity<Long> countPersonsByProvinceName(@PathVariable String provinceName) {
         try {
             long count = personService.countPersonsByProvinceName(provinceName);
@@ -329,16 +348,6 @@ public class PersonController {
         try {
             boolean exists = personService.existsByNationalId(nationalId);
             return new ResponseEntity<>(exists, HttpStatus.OK);
-        } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-    }
-
-    @GetMapping("/count")
-    public ResponseEntity<Long> countAllPersons() {
-        try {
-            long count = personService.countAllPersons();
-            return new ResponseEntity<>(count, HttpStatus.OK);
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }

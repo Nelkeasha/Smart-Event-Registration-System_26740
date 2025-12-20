@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import org.springframework.security.core.Authentication;
 import com.example.smarteventregistration.entity.Person;
+import com.example.smarteventregistration.dto.PersonDTO;
 
 import jakarta.validation.Valid;
 import java.util.Map;
@@ -66,7 +67,8 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<Person> getCurrentUser(Authentication authentication) {
-        return ResponseEntity.ok(authService.getCurrentUser(authentication.getName()));
+    public ResponseEntity<PersonDTO> getCurrentUser(Authentication authentication) {
+        Person person = authService.getCurrentUser(authentication.getName());
+        return ResponseEntity.ok(PersonDTO.fromEntity(person));
     }
 }

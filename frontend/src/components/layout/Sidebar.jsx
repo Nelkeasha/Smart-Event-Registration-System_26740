@@ -1,19 +1,78 @@
-import { Home, Users, Calendar, Settings, LogOut } from 'lucide-react';
+import { Home, Users, Calendar, Settings, LogOut, Ticket, ScanLine, Building2, Activity, QrCode, User, FileText, BarChart3, Camera, Compass, Heart, CalendarDays } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '../../lib/utils';
 import { Button } from '../ui/button';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 
 const Sidebar = () => {
     const location = useLocation();
-    const { logout } = useAuth();
+    const { logout, user } = useAuth(); // Get user from context for role
 
-    const menuItems = [
-        { icon: Home, label: 'Dashboard', path: '/dashboard' },
-        { icon: Users, label: 'Persons', path: '/persons' },
-        { icon: Calendar, label: 'Events', path: '/events' },
-        { icon: Settings, label: 'Settings', path: '/settings' },
-    ];
+    // Define role-specific menus
+    const getMenuItems = (role) => {
+        switch (role) {
+            case 'ATTENDEE':
+                return [
+                    { icon: Home, label: 'Dashboard', path: '/dashboard/attendee' },
+                    { icon: Compass, label: 'Explore', path: '/explore' },
+                    { icon: Heart, label: 'Favorites', path: '/favorites' },
+                    { icon: CalendarDays, label: 'Calendar', path: '/calendar' },
+                    { icon: Ticket, label: 'My Tickets', path: '/tickets' },
+                    { icon: Calendar, label: 'Events', path: '/events' },
+                    { icon: User, label: 'Profile', path: '/profile' },
+                    { icon: Settings, label: 'Settings', path: '/settings' }
+                ];
+            case 'EVENT_ORGANIZER':
+                return [
+                    { icon: Home, label: 'Dashboard', path: '/dashboard/organizer' },
+                    { icon: Compass, label: 'Explore', path: '/explore' },
+                    { icon: Calendar, label: 'Events', path: '/events' },
+                    { icon: FileText, label: 'Orders', path: '/orders' },
+                    { icon: BarChart3, label: 'Analytics', path: '/analytics' },
+                    { icon: Camera, label: 'Scanner', path: '/scanner/camera' },
+                    { icon: User, label: 'Profile', path: '/profile' },
+                    { icon: Settings, label: 'Settings', path: '/settings' }
+                ];
+            case 'ORG_ADMIN':
+                return [
+                    { icon: Home, label: 'Dashboard', path: '/dashboard/org-admin' },
+                    { icon: Compass, label: 'Explore', path: '/explore' },
+                    { icon: Calendar, label: 'Events', path: '/events' },
+                    { icon: FileText, label: 'Orders', path: '/orders' },
+                    { icon: BarChart3, label: 'Analytics', path: '/analytics' },
+                    { icon: Camera, label: 'Scanner', path: '/scanner/camera' },
+                    { icon: Building2, label: 'Organization', path: '/org-settings' },
+                    { icon: Users, label: 'Team', path: '/persons' },
+                    { icon: User, label: 'Profile', path: '/profile' },
+                    { icon: Settings, label: 'Settings', path: '/settings' }
+                ];
+            case 'SYSTEM_ADMIN':
+                return [
+                    { icon: Home, label: 'Dashboard', path: '/dashboard/admin' },
+                    { icon: Compass, label: 'Explore', path: '/explore' },
+                    { icon: Activity, label: 'System Health', path: '/system' },
+                    { icon: Users, label: 'Users', path: '/persons' },
+                    { icon: Building2, label: 'Organizations', path: '/orgs' },
+                    { icon: Calendar, label: 'Events', path: '/events' },
+                    { icon: BarChart3, label: 'Analytics', path: '/analytics' },
+                    { icon: User, label: 'Profile', path: '/profile' },
+                    { icon: Settings, label: 'Settings', path: '/settings' }
+                ];
+            case 'SCANNER_OPERATOR':
+                return [
+                    { icon: Home, label: 'Dashboard', path: '/dashboard/scanner' },
+                    { icon: Camera, label: 'Camera Scanner', path: '/scanner/camera' },
+                    { icon: QrCode, label: 'Manual Scan', path: '/scan' },
+                    { icon: User, label: 'Profile', path: '/profile' },
+                    { icon: Settings, label: 'Settings', path: '/settings' }
+                ];
+            default:
+                // Fallback for unauthenticated or unknown role
+                return [];
+        }
+    };
+
+    const menuItems = getMenuItems(user?.role);
 
     return (
         <div className="h-screen w-64 bg-sidebar text-sidebar-foreground flex flex-col fixed left-0 top-0 border-r border-sidebar-border">

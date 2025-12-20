@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+/* Hide scrollbar for Chrome, Safari and Opera */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.hide-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -67,38 +78,50 @@
 }
 
 :root {
-  --background: #ffffff;
+  --font-size: 16px;
+  --background: #fff;
   --foreground: #1e0a3c;
-  --card: #ffffff;
+  --card: #fff;
   --card-foreground: #1e0a3c;
-  --popover: #ffffff;
+  --popover: #fff;
   --popover-foreground: #1e0a3c;
   --primary: #f05537;
-  --primary-foreground: #ffffff;
+  --primary-foreground: #fff;
   --secondary: #39364f;
-  --secondary-foreground: #ffffff;
+  --secondary-foreground: #fff;
   --muted: #f8f7fa;
   --muted-foreground: #6f7287;
   --accent: #f05537;
-  --accent-foreground: #ffffff;
+  --accent-foreground: #fff;
   --destructive: #d4183d;
-  --destructive-foreground: #ffffff;
+  --destructive-foreground: #fff;
   --border: #d9d8dd;
-  --input: #d9d8dd;
+  --input: transparent;
+  --input-background: #fff;
   --ring: #f05537;
   --radius: 0.5rem;
 
-  --chart-1: #e76e50;
-  --chart-2: #2a9d8f;
-  --chart-3: #264653;
-  --chart-4: #f4a261;
-  --chart-5: #e9c46a;
+  /* Custom from Figma */
+  --switch-background: #cbced4;
+  --success: #00a651;
+  --warning: #ffcd00;
+  --info: #06c;
 
+  /* Charts (Figma uses oklch, mapping to hex for compatibility if needed, but modern browsers support oklch) */
+  --chart-1: oklch(.646 .222 41.116);
+  --chart-2: oklch(.6 .118 184.704);
+  --chart-3: oklch(.398 .07 227.392);
+  --chart-4: oklch(.828 .189 84.429);
+  --chart-5: oklch(.769 .188 70.08);
+
+  /* Sidebar Specifics */
   --sidebar: #f8f9fa;
+  /* Keeping hex for safety, Figma used oklch(.985 0 0) which is nearly white */
   --sidebar-foreground: #1e0a3c;
-  --sidebar-primary: #f05537;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e5e7eb;
+  --sidebar-primary: #030213;
+  /* Updated from Figma */
+  --sidebar-primary-foreground: #fff;
+  --sidebar-accent: #f8f7fa;
   --sidebar-accent-foreground: #1e0a3c;
   --sidebar-border: #e5e7eb;
   --sidebar-ring: #d1d5db;

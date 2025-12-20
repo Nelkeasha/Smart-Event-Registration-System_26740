@@ -1,7 +1,9 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '../ui/button';
 import { Calendar, LogIn, User, Heart, Menu } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
+import NotificationCenter from '../notifications/NotificationCenter';
+import GlobalSearch from '../common/GlobalSearch';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -23,8 +25,8 @@ export function Header() {
 
     const navLinks = [
         { href: '/events', label: 'Find Events' },
-        ...(user ? [{ href: '/my-registrations', label: 'Tickets' }] : []),
-        ...(user?.role === 'ORGANIZER' || user?.role === 'ADMIN' ? [{ href: '/organizer', label: 'Create Events' }] : []),
+        ...(user ? [{ href: '/tickets', label: 'Tickets' }] : []),
+        ...(user?.role === 'EVENT_ORGANIZER' || user?.role === 'ORG_ADMIN' || user?.role === 'SYSTEM_ADMIN' ? [{ href: '/events/create', label: 'Create Events' }] : []),
     ];
 
     const isActive = (path) => location.pathname === path;
@@ -41,6 +43,11 @@ export function Header() {
                             <span className="text-xl font-semibold text-foreground sm:hidden">EE</span>
                         </div>
                     </Link>
+
+                    {/* Global Search Bar - Desktop */}
+                    <div className="hidden md:flex flex-1 max-w-md mx-4">
+                        <GlobalSearch />
+                    </div>
 
                     {/* Desktop Navigation */}
                     <nav className="hidden md:flex items-center gap-8">
@@ -60,34 +67,58 @@ export function Header() {
                     <div className="hidden md:flex items-center gap-3">
                         {user ? (
                             <>
+                                <NotificationCenter />
                                 <Button variant="ghost" size="sm" asChild>
-                                    <Link to="/my-registrations">
+                                    <Link to="/tickets">
                                         <Heart className="h-4 w-4 mr-2" />
-                                        Likes
+                                        Tickets
                                     </Link>
                                 </Button>
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
                                         <Button variant="ghost" size="sm">
                                             <User className="h-4 w-4 mr-2" />
-                                            {user.firstName}
+                                            {user.firstName && user.lastName 
+                                                ? `${user.firstName} ${user.lastName}`.trim()
+                                                : user.firstName || user.email || 'Account'}
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="end" className="w-56">
                                         <DropdownMenuLabel>
-                                            {user.firstName} {user.lastName}
+                                            <div>
+                                                <div className="font-semibold">
+                                                    {user.firstName && user.lastName 
+                                                        ? `${user.firstName} ${user.lastName}`.trim()
+                                                        : user.firstName || user.email || 'User'}
+                                                </div>
+                                                <div className="text-xs text-muted-foreground font-normal">
+                                                    {user.role === 'EVENT_ORGANIZER' ? 'Organizer' :
+                                                     user.role === 'ORG_ADMIN' ? 'Organization Admin' :
+                                                     user.role === 'SYSTEM_ADMIN' ? 'System Admin' :
+                                                     user.role === 'SCANNER_OPERATOR' ? 'Scanner Operator' :
+                                                     'Attendee'}
+                                                </div>
+                                                {user.email && (
+                                                    <div className="text-xs text-muted-foreground font-normal mt-1">
+                                                        {user.email}
+                                                    </div>
+                                                )}
+                                            </div>
                                         </DropdownMenuLabel>
                                         <DropdownMenuSeparator />
                                         <DropdownMenuItem asChild>
-                                            <Link to="/my-registrations">Tickets</Link>
+                                            <Link to="/tickets">Tickets</Link>
                                         </DropdownMenuItem>
-                                        {(user.role === 'ORGANIZER' || user.role === 'ADMIN') && (
+                                        <DropdownMenuItem asChild>
+                                            <Link to="/profile">Profile</Link>
+                                        </DropdownMenuItem>
+                                        {(user.role === 'EVENT_ORGANIZER' || user.role === 'ORG_ADMIN' || user.role === 'SYSTEM_ADMIN') && (
                                             <DropdownMenuItem asChild>
-                                                <Link to="/organizer">Manage Events</Link>
+                                                <Link to="/dashboard/organizer">Manage Events</Link>
                                             </DropdownMenuItem>
                                         )}
                                         <DropdownMenuItem asChild>
-                                            <Link to="/profile">Account Settings</Link>
+                                            <Link to="/settings">Settings</Link>
                                         </DropdownMenuItem>
                                         <DropdownMenuSeparator />
                                         <DropdownMenuItem onClick={handleLogout}>
@@ -110,6 +141,7 @@ export function Header() {
 
                     {/* Mobile Menu */}
                     <div className="flex md:hidden items-center gap-2">
+                        <GlobalSearch className="flex-1" />
                         <Sheet>
                             <SheetTrigger asChild>
                                 <Button variant="ghost" size="icon">
@@ -134,12 +166,13 @@ export function Header() {
                                             <Link to="/profile" className="text-muted-foreground hover:text-foreground">
                                                 Account Settings
                                             </Link>
-                                            <button
+                                            <Button
+                                                variant="ghost"
                                                 onClick={handleLogout}
-                                                className="text-left text-muted-foreground hover:text-foreground"
+                                                className="w-full justify-start text-muted-foreground hover:text-foreground"
                                             >
                                                 Sign Out
-                                            </button>
+                                            </Button>
                                         </>
                                     ) : (
                                         <>

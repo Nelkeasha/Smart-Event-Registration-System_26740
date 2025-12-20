@@ -6,6 +6,7 @@ import com.example.smarteventregistration.entity.Organizer;
 import com.example.smarteventregistration.mapper.EventMapper;
 import com.example.smarteventregistration.service.EventService;
 import com.example.smarteventregistration.service.OrganizerService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -31,65 +32,84 @@ public class EventController {
     @Autowired
     private EventMapper eventMapper;
 
+    /**
+     * Create a new event.
+     * Only EVENT_ORGANIZER, ORG_ADMIN, and SYSTEM_ADMIN can create events.
+     * 
+     * @param event The event to create (must be valid)
+     * @return Created event DTO
+     */
     @PostMapping
-    public ResponseEntity<EventDTO> createEvent(@RequestBody Event event) {
-        try {
-            Event createdEvent = eventService.createEvent(event);
-            return new ResponseEntity<>(eventMapper.toDto(createdEvent), HttpStatus.CREATED);
-        } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('EVENT_ORGANIZER', 'ORG_ADMIN', 'SYSTEM_ADMIN')")
+    public ResponseEntity<EventDTO> createEvent(@Valid @RequestBody Event event) {
+        Event createdEvent = eventService.createEvent(event);
+        return new ResponseEntity<>(eventMapper.toDto(createdEvent), HttpStatus.CREATED);
     }
 
+    /**
+     * Get all events.
+     * 
+     * @return List of all event DTOs
+     */
     @GetMapping
     public ResponseEntity<List<EventDTO>> getAllEvents() {
-        try {
-            List<Event> events = eventService.getAllEvents();
-            return new ResponseEntity<>(events.stream().map(eventMapper::toDto).toList(), HttpStatus.OK);
-        } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+        List<Event> events = eventService.getAllEvents();
+        return new ResponseEntity<>(events.stream().map(eventMapper::toDto).toList(), HttpStatus.OK);
     }
 
+    /**
+     * Get all events with pagination.
+     * 
+     * @param pageable Pagination parameters
+     * @return Paginated list of event DTOs
+     */
     @GetMapping("/paged")
     public ResponseEntity<Page<EventDTO>> getAllEvents(Pageable pageable) {
-        try {
-            Page<EventDTO> events = eventService.getAllEvents(pageable).map(eventMapper::toDto);
-            return new ResponseEntity<>(events, HttpStatus.OK);
-        } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+        Page<EventDTO> events = eventService.getAllEvents(pageable).map(eventMapper::toDto);
+        return new ResponseEntity<>(events, HttpStatus.OK);
     }
 
+    /**
+     * Get event by ID.
+     * 
+     * @param id Event ID
+     * @return Event DTO if found
+     * @throws ResourceNotFoundException if event not found
+     */
     @GetMapping("/{id}")
     public ResponseEntity<EventDTO> getEventById(@PathVariable Long id) {
-        Optional<Event> event = eventService.getEventById(id);
-        return event.map(value -> new ResponseEntity<>(eventMapper.toDto(value), HttpStatus.OK))
-                .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
+        Event event = eventService.getEventById(id)
+                .orElseThrow(() -> new com.example.smarteventregistration.exception.ResourceNotFoundException("Event", id));
+        return new ResponseEntity<>(eventMapper.toDto(event), HttpStatus.OK);
     }
 
+    /**
+     * Update an existing event.
+     * 
+     * @param id Event ID
+     * @param eventDetails Updated event data (must be valid)
+     * @return Updated event DTO
+     * @throws ResourceNotFoundException if event not found
+     */
     @PutMapping("/{id}")
-    public ResponseEntity<EventDTO> updateEvent(@PathVariable Long id, @RequestBody Event eventDetails) {
-        try {
-            Event updatedEvent = eventService.updateEvent(id, eventDetails);
-            return new ResponseEntity<>(eventMapper.toDto(updatedEvent), HttpStatus.OK);
-        } catch (RuntimeException e) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('EVENT_ORGANIZER', 'ORG_ADMIN', 'SYSTEM_ADMIN')")
+    public ResponseEntity<EventDTO> updateEvent(@PathVariable Long id, @Valid @RequestBody Event eventDetails) {
+        Event updatedEvent = eventService.updateEvent(id, eventDetails);
+        return new ResponseEntity<>(eventMapper.toDto(updatedEvent), HttpStatus.OK);
     }
 
+    /**
+     * Delete an event by ID.
+     * 
+     * @param id Event ID
+     * @return No content on success
+     * @throws ResourceNotFoundException if event not found
+     */
     @DeleteMapping("/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ORG_ADMIN', 'SYSTEM_ADMIN')")
     public ResponseEntity<HttpStatus> deleteEvent(@PathVariable Long id) {
-        try {
-            eventService.deleteEvent(id);
-            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-        } catch (RuntimeException e) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+        eventService.deleteEvent(id);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
     @GetMapping("/search/title/{title}")
@@ -259,6 +279,7 @@ public class EventController {
     }
 
     @GetMapping("/count/organizer/{organizerId}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('EVENT_ORGANIZER', 'ORG_ADMIN', 'SYSTEM_ADMIN')")
     public ResponseEntity<Long> countEventsByOrganizerId(@PathVariable Long organizerId) {
         try {
             Optional<Organizer> organizer = organizerService.getOrganizerById(organizerId);
@@ -274,6 +295,7 @@ public class EventController {
     }
 
     @GetMapping("/count/status/{status}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('EVENT_ORGANIZER', 'ORG_ADMIN', 'SYSTEM_ADMIN')")
     public ResponseEntity<Long> countEventsByStatus(@PathVariable Event.EventStatus status) {
         try {
             long count = eventService.countEventsByStatus(status);

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
+import authService from '../services/authService';
 import { Calendar } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -29,7 +30,24 @@ const Login = () => {
             const result = await login(email, password);
             // result structure depends on AuthContext, assuming it returns object
             if (result.success) {
-                navigate('/dashboard');
+                // Check if there's a redirect parameter (e.g., from event registration)
+                const redirectTo = searchParams.get('redirect');
+                
+                if (redirectTo) {
+                    // Redirect back to where they came from (e.g., event page)
+                    navigate(redirectTo);
+                } else {
+                    // Redirect to appropriate dashboard based on role
+                    const role = result.role || localStorage.getItem('role');
+                    let dashboardPath = '/dashboard/attendee'; // default
+                    
+                    if (role === 'EVENT_ORGANIZER') dashboardPath = '/dashboard/organizer';
+                    else if (role === 'ORG_ADMIN') dashboardPath = '/dashboard/org-admin';
+                    else if (role === 'SYSTEM_ADMIN') dashboardPath = '/dashboard/admin';
+                    else if (role === 'SCANNER_OPERATOR') dashboardPath = '/dashboard/scanner';
+                    
+                    navigate(dashboardPath);
+                }
             } else if (result.twoFactorRequired) {
                 // Determine layout switch
                 setShow2FA(true);
@@ -47,24 +65,25 @@ const Login = () => {
         setError('');
         setIsLoading(true);
         try {
-            // We need to call the Verify 2FA Login endpoint
-            // Since useAuth.login might not handle this 2nd step, we'll use axios directly or a helper
-            // Ideally AuthContext should provide verify2FA(email, code)
-            // For now, let's assume we import axios
-            const response = await import('axios').then(module => module.default.post('/api/auth/2fa/login', null, {
-                params: { email, code: otp }
-            }));
-
-            if (response.data && response.data.token) {
-                // Manually set token (or use a context method if available to "finish" login)
-                localStorage.setItem('token', response.data.token);
-                localStorage.setItem('role', response.data.role);
-                // Force reload or better, update context. 
-                // Since we don't have updateContext exposed, we might reload to re-init AuthProvider
+            const response = await authService.verify2FALogin(email, otp);
+            if (response && response.token) {
+                // Store token and role
+                localStorage.setItem('token', response.token);
+                localStorage.setItem('role', response.role);
+                localStorage.setItem('email', email);
+                localStorage.setItem('is2FAEnabled', 'true');
+                
+                // Fetch full user details
+                const userData = await authService.getCurrentUser();
+                
+                // Set user state (simulating what AuthContext does)
+                // The AuthContext will pick this up on next render
                 window.location.href = '/dashboard';
+            } else {
+                setError('Invalid Code. Please try again.');
             }
         } catch (err) {
-            setError('Invalid Code. Please try again.');
+            setError(err.response?.data?.message || 'Invalid Code. Please try again.');
         } finally {
             setIsLoading(false);
         }
