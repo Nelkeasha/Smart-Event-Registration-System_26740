@@ -431,7 +431,7 @@ npm test
 ### Backend Deployment
 
 1. **Build JAR**
-   ```bash
+```bash
    cd backend
    mvn clean package -DskipTests
    ```
@@ -442,7 +442,7 @@ npm test
    ```
 
 3. **Environment Variables**
-   ```bash
+```bash
    export SPRING_DATASOURCE_URL=jdbc:postgresql://...
    export SPRING_DATASOURCE_USERNAME=...
    export SPRING_DATASOURCE_PASSWORD=...
@@ -452,7 +452,7 @@ npm test
 ### Frontend Deployment
 
 1. **Build for Production**
-   ```bash
+```bash
    cd frontend
    npm run build
    ```

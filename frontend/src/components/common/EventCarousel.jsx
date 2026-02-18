@@ -37,7 +37,7 @@ export function EventCarousel({ events, title, viewAllLink, className, autoPlay 
         const interval = setInterval(() => {
             if (scrollRef.current && canScrollRight) {
                 scroll('right');
-            }
+        }
         }, autoPlayInterval);
 
         return () => clearInterval(interval);

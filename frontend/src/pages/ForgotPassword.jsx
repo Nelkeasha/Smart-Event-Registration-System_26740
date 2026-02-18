@@ -30,7 +30,7 @@ const ForgotPassword = () => {
             setMessage('If an account exists with that email, we have sent a password reset link.');
         } catch (err) {
             console.error(err);
-            // Don't reveal if user exists or not for security, but usually distinct in dev
+            // Don't reveal if a user exists or not for security, but usually distinct in dev
             setStatus('error');
             setMessage('Unable to process request. Please try again.');
         }

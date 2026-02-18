@@ -300,7 +300,7 @@ const CreateEvent = () => {
             let locationString = formData.physicalAddress || '';
             if (locDetails) {
                 if (locationString) {
-                    locationString += `, ${locDetails.district}, ${locDetails.province}`;
+                locationString += `, ${locDetails.district}, ${locDetails.province}`;
                 } else {
                     locationString = `${locDetails.district}, ${locDetails.province}`;
                 }
@@ -366,7 +366,7 @@ const CreateEvent = () => {
                 }
             } else {
                 // Other errors
-                toast.error(err.response?.data?.message || err.message || "Failed to create event");
+            toast.error(err.response?.data?.message || err.message || "Failed to create event");
             }
         } finally {
             setIsLoading(false);

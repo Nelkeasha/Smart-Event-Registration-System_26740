@@ -164,8 +164,8 @@ const GlobalSearch = ({ className }) => {
             {/* Dropdown Results - Eventbrite Style */}
             {showResults && (
                 <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-xl max-h-[400px] overflow-y-auto">
-                    {isLoading ? (
-                        <div className="p-4 text-center text-sm text-muted-foreground">
+                        {isLoading ? (
+                            <div className="p-4 text-center text-sm text-muted-foreground">
                             <div className="flex items-center justify-center gap-2">
                                 <div className="h-4 w-4 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
                                 <span>Searching...</span>
@@ -179,9 +179,9 @@ const GlobalSearch = ({ className }) => {
                             {results.length > 0 && (
                                 <div className="text-xs text-muted-foreground">
                                     {results.length} result(s) found
-                                </div>
+                            </div>
                             )}
-                        </div>
+                            </div>
                     ) : !hasResults ? (
                         <div className="p-4">
                             <div className="text-sm text-muted-foreground mb-2">
@@ -196,8 +196,8 @@ const GlobalSearch = ({ className }) => {
                             >
                                 View all results <ArrowRight className="h-3 w-3" />
                             </button>
-                        </div>
-                    ) : (
+                            </div>
+                        ) : (
                         <div className="py-1">
                             {results.map((result, index) => {
                                 const isSelected = index === selectedIndex;
@@ -246,8 +246,8 @@ const GlobalSearch = ({ className }) => {
                                         <ArrowRight className="h-3 w-3" />
                                     </button>
                                 </div>
-                            )}
-                        </div>
+                        )}
+                    </div>
                     )}
                 </div>
             )}

@@ -23,27 +23,34 @@ public class EmailService {
     private String frontendUrl;
 
     public void sendEmail(String to, String subject, String text) {
-        // Log-only mode (Simulated Email)
-        logger.info("================ EMAIL SIMULATION ================");
+        // Log email details
+        logger.info("================ EMAIL SENDING ================");
         logger.info("To: {}", to);
         logger.info("From: {}", fromEmail);
         logger.info("Subject: {}", subject);
         logger.info("Body: \n{}", text);
-        logger.info("==================================================");
-
-        // Uncomment below to enable real sending if credentials are provided
+        
+        // Send real email if mailSender is configured
         if (mailSender != null) {
             try {
                 SimpleMailMessage message = new SimpleMailMessage();
-                // Set display name format: "EventEase <email@gmail.com>"
-                message.setFrom("EventEase <" + fromEmail + ">");
+                message.setFrom(fromEmail);
                 message.setTo(to);
                 message.setSubject(subject);
                 message.setText(text);
                 mailSender.send(message);
+                logger.info("Email sent successfully to: {}", to);
+                logger.info("==================================================");
             } catch (Exception e) {
-                logger.error("Failed to send real email", e);
+                logger.error("Failed to send email to: {}", to, e);
+                logger.error("Error details: {}", e.getMessage());
+                logger.info("==================================================");
+                // Re-throw to let caller know email failed
+                throw new RuntimeException("Failed to send email: " + e.getMessage(), e);
             }
+        } else {
+            logger.warn("JavaMailSender is not configured. Email not sent (simulation mode).");
+            logger.info("==================================================");
         }
     }
 

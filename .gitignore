@@ -99,3 +99,4 @@ frontend/build/
 *.bak
 *.backup
 *~
+backend/src/test/resources/application.properties

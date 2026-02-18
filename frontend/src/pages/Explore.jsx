@@ -192,15 +192,15 @@ const Explore = () => {
                             }} className="space-y-4">
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                     <div className="relative md:col-span-2">
-                                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                                        <Input
-                                            type="text"
-                                            placeholder="Search events, locations, organizers..."
-                                            value={searchQuery}
-                                            onChange={(e) => setSearchQuery(e.target.value)}
-                                            className="pl-10 h-12"
-                                        />
-                                    </div>
+                                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                                    <Input
+                                        type="text"
+                                        placeholder="Search events, locations, organizers..."
+                                        value={searchQuery}
+                                        onChange={(e) => setSearchQuery(e.target.value)}
+                                        className="pl-10 h-12"
+                                    />
+                                </div>
                                     <div className="relative">
                                         <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                                         <Input
@@ -217,32 +217,32 @@ const Explore = () => {
                                         <Search className="mr-2 h-5 w-5" />
                                         Search Events
                                     </Button>
-                                    <Select value={sortBy} onValueChange={setSortBy}>
-                                        <SelectTrigger className="w-40 h-12">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="trending">
-                                                <div className="flex items-center gap-2">
-                                                    <TrendingUp className="h-4 w-4" />
-                                                    Trending
-                                                </div>
-                                            </SelectItem>
-                                            <SelectItem value="date">
-                                                <div className="flex items-center gap-2">
-                                                    <Calendar className="h-4 w-4" />
-                                                    Date
-                                                </div>
-                                            </SelectItem>
-                                            <SelectItem value="popular">
-                                                <div className="flex items-center gap-2">
-                                                    <Star className="h-4 w-4" />
-                                                    Popular
-                                                </div>
-                                            </SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
+                                <Select value={sortBy} onValueChange={setSortBy}>
+                                    <SelectTrigger className="w-40 h-12">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="trending">
+                                            <div className="flex items-center gap-2">
+                                                <TrendingUp className="h-4 w-4" />
+                                                Trending
+                                            </div>
+                                        </SelectItem>
+                                        <SelectItem value="date">
+                                            <div className="flex items-center gap-2">
+                                                <Calendar className="h-4 w-4" />
+                                                Date
+                                            </div>
+                                        </SelectItem>
+                                        <SelectItem value="popular">
+                                            <div className="flex items-center gap-2">
+                                                <Star className="h-4 w-4" />
+                                                Popular
+                                            </div>
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
                             </form>
                         </CardContent>
                     </Card>

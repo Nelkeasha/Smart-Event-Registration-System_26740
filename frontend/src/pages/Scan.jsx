@@ -29,7 +29,7 @@ const Scan = () => {
                     duration: 5000
                 });
             } else {
-                toast.success('QR Code validated successfully!');
+            toast.success('QR Code validated successfully!');
             }
         },
         onError: () => {

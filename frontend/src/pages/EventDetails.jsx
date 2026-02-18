@@ -166,14 +166,14 @@ const EventDetails = () => {
                                     </Button>
                                 </div>
                             ) : (
-                                <Button
-                                    className="w-full text-lg py-6"
-                                    size="lg"
-                                    onClick={handleRegister}
-                                    disabled={event.status !== 'ACTIVE' || event.currentRegistrations >= event.maxCapacity}
-                                >
-                                    {event.currentRegistrations >= event.maxCapacity ? 'Event Full' : 'Get Tickets'}
-                                </Button>
+                            <Button
+                                className="w-full text-lg py-6"
+                                size="lg"
+                                onClick={handleRegister}
+                                disabled={event.status !== 'ACTIVE' || event.currentRegistrations >= event.maxCapacity}
+                            >
+                                {event.currentRegistrations >= event.maxCapacity ? 'Event Full' : 'Get Tickets'}
+                            </Button>
                             )}
 
                             <ShareEvent event={event} />

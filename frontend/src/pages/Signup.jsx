@@ -188,11 +188,11 @@ const Signup = () => {
                             Didn't receive the email? Check your spam folder or try signing up again.
                         </p>
                         <div className="space-y-2">
-                            <Link to="/login">
-                                <Button className="w-full">
-                                    Return to Login
-                                </Button>
-                            </Link>
+                        <Link to="/login">
+                            <Button className="w-full">
+                                Return to Login
+                            </Button>
+                        </Link>
                             <Button
                                 variant="ghost"
                                 className="w-full"

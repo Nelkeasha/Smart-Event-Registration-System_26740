@@ -10,9 +10,9 @@ const globalSearch = async (query) => {
     }
     
     try {
-        const response = await apiClient.get(`${API_URL}/global`, {
+    const response = await apiClient.get(`${API_URL}/global`, {
             params: { query: query.trim() }
-        });
+    });
         return response.data || [];
     } catch (error) {
         // If it's a server error, return empty array instead of throwing

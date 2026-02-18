@@ -40,21 +40,21 @@ const Checkout = () => {
             }
             
             // Create registration
-            try {
-                const reg = await registrationService.createRegistration({
-                    event: registrationData.event,
-                    attendee: registrationData.attendee,
-                    attendeeName: registrationData.attendeeName,
-                    attendeeEmail: registrationData.attendeeEmail
-                });
+                try {
+                    const reg = await registrationService.createRegistration({
+                        event: registrationData.event,
+                        attendee: registrationData.attendee,
+                        attendeeName: registrationData.attendeeName,
+                        attendeeEmail: registrationData.attendeeEmail
+                    });
                 return [reg]; // Return as array for consistency
-            } catch (error) {
+                } catch (error) {
                 if (error.response?.status === 400 || 
                     error.response?.data?.message?.includes('already registered')) {
                     throw new Error('You are already registered for this event. Check your tickets page.');
                 }
-                throw error;
-            }
+                    throw error;
+                }
         },
         onSuccess: (registrations) => {
             // Navigate to order confirmation with registration IDs
