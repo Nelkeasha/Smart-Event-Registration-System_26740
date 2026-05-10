@@ -323,6 +323,8 @@ public class RegistrationService {
         Registration registration = registrationRepository.findById(registrationId)
                 .orElseThrow(() -> new RuntimeException("Registration not found"));
         String token = generateRandomToken();
+        // Payload format: "REG:{id}:{random}" — human-readable prefix aids debugging while the random suffix prevents guessing.
+        // The SHA-256 hash is stored separately so scanners can validate integrity without exposing the raw payload.
         String payload = "REG:" + registration.getId() + ":" + token;
         String hash = sha256Hex(payload);
         registration.issueQr(payload, hash);
@@ -388,6 +390,7 @@ public class RegistrationService {
     }
 
     private static String generateRandomToken() {
+        // SecureRandom (not Random) is required here — cryptographically unpredictable bytes prevent QR forgery.
         byte[] bytes = new byte[16];
         new SecureRandom().nextBytes(bytes);
         return HexFormat.of().formatHex(bytes);

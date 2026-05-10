@@ -24,6 +24,8 @@ public class SecurityConfig {
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(csrf -> csrf.disable())
+                // STATELESS: the server holds no session. Every request must carry a valid JWT,
+                // which makes the API horizontally scalable and compatible with Docker multi-instance deployments.
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         // Public endpoints - MUST come before authenticated endpoints

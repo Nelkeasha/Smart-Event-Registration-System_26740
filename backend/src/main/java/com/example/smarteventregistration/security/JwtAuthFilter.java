@@ -29,6 +29,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             try {
                 var payload = jwtUtil.parse(token);
                 String role = (String) payload.claims.get("role");
+                // Credentials are null because JWT is self-contained — no password re-check needed after token validation.
                 var authToken = new UsernamePasswordAuthenticationToken(
                         payload.subject,
                         null,
@@ -36,6 +37,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 );
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             } catch (Exception ignored) {
+                // Silently clear context so the request continues unauthenticated.
+                // Public endpoints still work; protected ones will be rejected by SecurityConfig rules.
                 SecurityContextHolder.clearContext();
             }
         }

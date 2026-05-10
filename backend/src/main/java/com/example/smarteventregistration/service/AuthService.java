@@ -106,6 +106,8 @@ public class AuthService {
             throw new RuntimeException("Account not verified. Please check your email.");
         }
 
+        // When 2FA is active, we intentionally withhold the JWT here.
+        // The client must complete the TOTP challenge via verify2FALogin() to receive a token.
         if (person.isTwoFactorEnabled()) {
             return new AuthResponse(null, person.getRole().name(), true);
         }
@@ -123,6 +125,8 @@ public class AuthService {
         person.setTwoFactorSecret(key.getKey());
         personRepository.save(person);
 
+        // otpauth://totp/ is the standard URI scheme parsed by Google Authenticator and similar apps.
+        // The secret is Base32-encoded; the app uses it to compute time-based 6-digit codes.
         return "otpauth://totp/SmartEvent:" + email + "?secret=" + key.getKey() + "&issuer=SmartEvent";
     }
 
@@ -166,6 +170,7 @@ public class AuthService {
 
         String token = UUID.randomUUID().toString();
         person.setResetToken(token);
+        // 15-minute window balances usability against the risk of an intercepted reset link remaining valid too long.
         person.setResetTokenExpiry(LocalDateTime.now().plusMinutes(15));
         personRepository.save(person);
 
