@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, MapPin, Calendar, TrendingUp, Music, Film, Users, Coffee, GraduationCap, ArrowRight, Clock } from 'lucide-react';
+import { Search, MapPin, Calendar, TrendingUp, Music, Film, Users, Coffee, GraduationCap, ArrowRight, Clock, Globe, ArrowUpRight } from 'lucide-react';
 import eventService from '../services/eventService';
 import eventRecommendationService from '../services/eventRecommendationService';
+import externalEventService from '../services/externalEventService';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Card, CardContent } from '../components/ui/card';
@@ -33,7 +34,8 @@ const Home = () => {
     const { data: featuredEvents = [], isLoading: featuredLoading } = useQuery({
         queryKey: ['featured-events'],
         queryFn: async () => {
-            const events = await eventService.searchEvents.available();
+            const data = await eventService.searchEvents.available();
+            const events = Array.isArray(data) ? data : [];
             return events.slice(0, 6);
         }
     });
@@ -44,12 +46,12 @@ const Home = () => {
         queryFn: async () => {
             try {
                 const events = await eventRecommendationService.getTrendingEvents();
-                if (events && events.length > 0) return events;
+                if (Array.isArray(events) && events.length > 0) return events;
             } catch {
                 // Fallback to client-side calculation
             }
-            // Fallback: sort by registration count
-            const events = await eventService.searchEvents.available();
+            const data = await eventService.searchEvents.available();
+            const events = Array.isArray(data) ? data : [];
             return events
                 .sort((a, b) => (b.currentRegistrations || 0) - (a.currentRegistrations || 0))
                 .slice(0, 6);
@@ -62,12 +64,12 @@ const Home = () => {
         queryFn: async () => {
             try {
                 const events = await eventRecommendationService.getThisWeekEvents();
-                if (events && events.length > 0) return events;
+                if (Array.isArray(events) && events.length > 0) return events;
             } catch {
                 // Fallback to client-side calculation
             }
-            // Fallback: filter by date
-            const events = await eventService.searchEvents.available();
+            const data = await eventService.searchEvents.available();
+            const events = Array.isArray(data) ? data : [];
             const nextWeek = new Date();
             nextWeek.setDate(nextWeek.getDate() + 7);
             return events
@@ -77,6 +79,13 @@ const Home = () => {
                 })
                 .slice(0, 6);
         }
+    });
+
+    // Fetch live events from Ticketmaster via our backend facade
+    const { data: globalEvents = [], isLoading: globalLoading } = useQuery({
+        queryKey: ['global-events'],
+        queryFn: () => externalEventService.getExternalEvents('', '', 12),
+        staleTime: 5 * 60 * 1000
     });
 
     const handleSearch = (e) => {
@@ -244,6 +253,85 @@ const Home = () => {
                                 </Button>
                             </CardContent>
                         </Card>
+                    )}
+                </div>
+            </section>
+
+            {/* Global Events from Ticketmaster */}
+            <section className="py-12 px-4 bg-background">
+                <div className="container mx-auto max-w-7xl">
+                    <div className="flex items-center justify-between mb-6">
+                        <div className="flex items-center gap-3">
+                            <Globe className="h-7 w-7 text-primary" />
+                            <h2 className="text-3xl font-bold">Global Events</h2>
+                            <Badge variant="secondary" className="text-xs">Live via Ticketmaster</Badge>
+                        </div>
+                    </div>
+
+                    {globalLoading ? (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                            {[...Array(8)].map((_, i) => (
+                                <Card key={i}>
+                                    <Skeleton className="h-40 w-full rounded-t-lg" />
+                                    <CardContent className="p-4 space-y-2">
+                                        <Skeleton className="h-5 w-3/4" />
+                                        <Skeleton className="h-4 w-1/2" />
+                                    </CardContent>
+                                </Card>
+                            ))}
+                        </div>
+                    ) : globalEvents.length > 0 ? (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                            {globalEvents.map((event) => (
+                                <a
+                                    key={event.id}
+                                    href={event.ticketUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="group block"
+                                >
+                                    <Card className="h-full hover:shadow-lg transition-all duration-200 overflow-hidden">
+                                        {event.imageUrl && (
+                                            <div className="relative h-40 overflow-hidden">
+                                                <img
+                                                    src={event.imageUrl}
+                                                    alt={event.name}
+                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                                />
+                                                <div className="absolute top-2 right-2">
+                                                    <Badge className="bg-black/70 text-white text-xs">
+                                                        {event.category || 'Event'}
+                                                    </Badge>
+                                                </div>
+                                            </div>
+                                        )}
+                                        <CardContent className="p-4 space-y-2">
+                                            <h3 className="font-semibold text-sm leading-tight line-clamp-2 group-hover:text-primary transition-colors">
+                                                {event.name}
+                                            </h3>
+                                            {event.date && (
+                                                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                                    <Calendar className="h-3 w-3" />
+                                                    <span>{event.date}{event.time !== 'TBA' ? ` · ${event.time}` : ''}</span>
+                                                </div>
+                                            )}
+                                            {(event.city || event.venue) && (
+                                                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                                    <MapPin className="h-3 w-3" />
+                                                    <span className="truncate">{[event.venue, event.city, event.country].filter(Boolean).join(', ')}</span>
+                                                </div>
+                                            )}
+                                            <div className="flex items-center gap-1 text-xs text-primary font-medium pt-1">
+                                                <ArrowUpRight className="h-3 w-3" />
+                                                <span>View on Ticketmaster</span>
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+                                </a>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="text-muted-foreground text-center py-8">No global events available right now.</p>
                     )}
                 </div>
             </section>

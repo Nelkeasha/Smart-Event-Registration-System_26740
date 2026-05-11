@@ -74,6 +74,8 @@ services:
       dockerfile: Dockerfile
     container_name: sers_frontend
     restart: unless-stopped
+    environment:
+      BACKEND_URL: http://backend:8080
     ports:
       - "80:80"
     depends_on:

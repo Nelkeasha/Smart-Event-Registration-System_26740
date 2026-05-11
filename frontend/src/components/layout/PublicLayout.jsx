@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router-dom';
 import { PublicHeader } from './PublicHeader';
 import Footer from './Footer';
+import AIAssistant from '../ai/AIAssistant';
 
 const PublicLayout = () => {
     return (
@@ -10,6 +11,7 @@ const PublicLayout = () => {
                 <Outlet />
             </main>
             <Footer />
+            <AIAssistant />
         </div>
     );
 };
